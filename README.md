@@ -8,6 +8,12 @@ PLATO is a 3D rehearsal tool for filmmakers. Place the cast, move the camera and
 
 In this scene, Purple beats the defender with a crossover and floats a lob toward the rim. Blue cuts in from the left, catches the ball in midair and finishes with a one-handed dunk.
 
+## Hang Time · A 12-second film
+
+[Watch Hang Time](Hang-Time.mp4) · [Compare two lighting passes](Hang-Time-Light-Test.mp4) · [Reproduce the experiment](docs/HANG-TIME.md)
+
+Freeze the catch and orbit the players through 360°. The camera returns to the same framing before the action resumes. Use the two sun controls to see how changing the light affects the same moment. The film includes court sounds. The interactive scene is silent.
+
 ## Try the scene
 
 Download [Plato.html](Plato.html) and open it in a browser with WebGL 2 support. The file includes the code, fonts and set. GitHub displays the source, so open the downloaded copy to run the scene.
@@ -35,13 +41,14 @@ npm run build
 python3 preview.py
 ```
 
-Open [PLATO on localhost](http://127.0.0.1:8794/Plato.html). The preview server only accepts local connections. Rebuild the HTML after editing the source.
+Open [Alley-oop](http://127.0.0.1:8794/Plato.html) or [Hang Time](http://127.0.0.1:8794/Plato.html?scene=hangtime). The preview server only accepts local connections. Rebuild the HTML after editing the source.
 
 | File | What it controls |
 | --- | --- |
 | [clay-human.js](clay-human.js) | Reusable faceless, single-color character geometry |
 | [players.js](players.js) | Joint poses, footwork, reach and hand contact |
 | [attack.js](attack.js) | Player paths, passes, rebounds and set time |
+| [hang-time.js](hang-time.js) | The orbit, frozen set clock and reference lighting |
 | [views.js](views.js) | Camera paths, cuts and keyframes |
 | [blocking.js](blocking.js) | The shared 3D scene and overhead path editor |
 | [test.mjs](test.mjs) | Timing, contact, rim clearance and character checks |

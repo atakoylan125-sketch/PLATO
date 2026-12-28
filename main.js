@@ -1,4 +1,5 @@
 import {attackSetup,speedRamp,inverseRamp,beat,cues} from './attack.js'
+import {makeFilm,filmTime,filmPosition,hold,sunFromReference} from './hang-time.js'
 import {makeViews} from './views.js'
 import {setupClip,setupGame} from './clip.js'
 import {playSetup,beat as actionBeat} from './pass.js'
@@ -58,6 +59,7 @@ const sourceImage=REFERENCE
 const hero=()=>({...pose(0,5.1,1.43,18.98,-24.666,4.796,31.166),focus:11,fstop:11})
 const looks=[{hour:17.2,wet:4,az:-43,weather:'clear',power:1.15},{hour:13,wet:0,az:-43,weather:'clear',power:1},{hour:21,wet:5,az:-43,weather:'clear',power:1},{hour:19.5,wet:97,az:-43,weather:'cloud',power:1}]
 const sceneMode=new URLSearchParams(location.search).get('scene')
+const filmMode=sceneMode==='hangtime'||sceneMode==='control'
 const gameScene=sceneMode==='clip7'
 const clipScene=gameScene||sceneMode==='clip'
 const passing=sceneMode==='pass'
@@ -88,7 +90,7 @@ function initial(){
  a.pts=[[.66,-.82],[-.55,-1.65],[.55,-6.02],[-1.28,-11.82]]
  b.pts.push([-3.8,-9.55]);b.end=3
  c.pts.push([3.25,-10.15]);c.start=.8
- if(alley){attackSetup(p);makeViews(p,pose)}
+ if(alley){attackSetup(p);makeViews(p,pose);if(filmMode)makeFilm(p,pose,sceneMode==='control')}
  if(passing)playSetup(p,pose)
  if(clipScene)setupClip(p,pose)
  if(gameScene)setupGame(p)
@@ -103,12 +105,12 @@ const clipActive=()=>activeBlock()?.play==='clip'
 const isAttack=()=>activeBlock()?.play==='attack'
 function setSecond(s=shot(),at=t){
  let sec=at*(s.duration-1/s.fps)
- return clipActive()?sec:s.offset+s.rate*(isAttack()&&s.edit?speedRamp(sec):sec)
+ return clipActive()?sec:s.offset+s.rate*(isAttack()&&s.edit?(s.film?filmTime(sec):speedRamp(sec)):sec)
 }
 function progress(sec,s=shot()){
  if(!s.rate)return 0
  const u=(sec-s.offset)/s.rate
- return (s.edit&&isAttack()&&u>0?inverseRamp(u):u)/(s.duration-1/s.fps)
+ return (s.edit&&isAttack()&&u>0?(s.film?filmPosition(u):inverseRamp(u)):u)/(s.duration-1/s.fps)
 }
 const boardRange=()=>[setSecond(shot(),0),setSecond(shot(),1)]
 function angle(a,b){return a+(((b-a+180)%360+360)%360)-180}
@@ -164,7 +166,7 @@ const pad=n=>String(n).padStart(2,'0'), frames=()=>shot().duration*shot().fps,fr
 let undos=[],redos=[],toastTimer,keysDown=new Set,drag=null,railDrag=null,lastEdit='',editTime=0
 const snapshot=()=>JSON.stringify({proj,t,P,changed})
 // English presets use a separate slot so older local rehearsals remain untouched.
-const slot='Plato-Palmetto-en-v1-'+(alley?'alley-oop':gameScene?'clip7':clipScene?'clip':'pass')
+const slot='Plato-Palmetto-en-v1-'+(filmMode?sceneMode:alley?'alley-oop':gameScene?'clip7':clipScene?'clip':'pass')
 function save(){
  if(asset)return
  try{localStorage.setItem(slot,snapshot())}catch{}
@@ -236,7 +238,7 @@ function meter(){
  let actTime=setSecond().toFixed(2)+' s'
  if(isAttack()){
   $('live').textContent=changed?'PREVIEW · K TO SAVE':beat(setSecond()).toUpperCase()
-  for(const b of $('rallyBeats').children)b.classList.toggle('on',b.dataset.label===beat(setSecond()))
+  for(const b of $('rallyBeats').children)b.classList.toggle('on',b.dataset.sun!==undefined?Math.abs(+b.dataset.sun-s.az)<.001:b.dataset.label===beat(setSecond()))
  }
  $('blockClock').textContent=actTime
  $('blockBadge').textContent=isAttack()?beat(setSecond()):clipActive()?'Soloist · 1×':activeBlock()?.play==='pass'?actionBeat(setSecond()):'A · B · C'
@@ -291,6 +293,23 @@ function sync(){
   b.disabled=!s.rate||at<0||at>1;b.onclick=()=>go(at)
   $('rallyBeats').append(b)
  }
+ if(isAttack()&&s.film)for(const [time,label] of [[hold.start,'Orbit start'],[hold.end,'Orbit return']]){
+  const b=document.createElement('button')
+  b.textContent=label;b.disabled=time>s.duration-1/s.fps
+  b.onclick=()=>go(time/(s.duration-1/s.fps))
+  $('rallyBeats').append(b)
+ }
+ if(isAttack()&&proj.shots.some(take=>take.film)){
+  const ref=sunFromReference().az
+  for(const [label,az] of [['Reference sun',ref],['Sun +90°',ref+90]]){
+   const b=document.createElement('button')
+   b.textContent=label
+   b.dataset.sun=az
+   b.title='Set the sun azimuth to '+az.toFixed(2)+'° and keep the current frame'
+   b.onclick=()=>option('az',az)
+   $('rallyBeats').append(b)
+  }
+ }
  $('clipControls').hidden=!clipActive()
  if(clipActive())tempoUI()
  if(mapping&&!blocked)page('cam')
@@ -308,12 +327,12 @@ function sync(){
  $('lock').disabled=$('match').disabled=!!asset
  if(asset&&comparing)compare(false)
  $('four').hidden=$('weather').hidden=!!asset
- ctrl('az',s.az??-43,(s.az??-43)+'°')
+ ctrl('az',s.az??-43,Math.round(s.az??-43)+'°')
  looks.forEach((o,i)=>$('look'+i).classList.toggle('on',!s.endLight&&Object.keys(o).every(k=>s[k]===o[k])))
  weather.forEach((q,i)=>$('w'+i).classList.toggle('on',q===(s.weather||'clear')))
  for(let j=0;j<8;j++){let o=$('a'+(j+1));o.classList.toggle('on',proj.index===j);o.hidden=!proj.shots[j];o.textContent=proj.shots[j]?.short||(clipActive()?['Dolly','Static','Wide'][j]:pad(j+1));o.title=proj.shots[j]?.name||''}
  for(let id of ['actor','ball','props','endLight'])$(id).checked=!!s[id]
- ctrl('power',s.power,'%'+Math.round(s.power*100))
+ ctrl('power',s.power,Math.round(s.power*100)+'%')
  ctrl('offset',s.offset,s.offset.toFixed(2)+' s');hl('speeds',s.rate)
  ctrl('sunEnd',s.sunEnd,pad(Math.floor(s.sunEnd))+':'+pad(Math.round(s.sunEnd%1*60)))
  $('sunEndCtrl').hidden=!s.endLight
@@ -327,7 +346,7 @@ function sync(){
  }
  let mins=Math.round(s.hour*60)
  ctrl('hour',s.hour,pad(Math.floor(mins/60))+':'+pad(mins%60));hl('hours',s.hour)
- ctrl('wet',s.wet,'%'+s.wet);ctrl('shake',s.shake,'%'+s.shake)
+ ctrl('wet',s.wet,s.wet+'%');ctrl('shake',s.shake,s.shake+'%')
  histUI();marks();meter();resize()
 }
 function stop(){if(playing){playing=false;resize();$('play').innerHTML=ico('play');meter()}}
@@ -430,11 +449,20 @@ act('widePreview',()=>{
 })
 for(let id of ['ball','actor','props','endLight'])$(id).onchange=()=>option(id,$(id).checked)
 for(let i=0;i<8;i++)act('a'+(i+1),()=>switchView(i))
+// A four-second orbit maps to one set instant. Return to the same camera
+// position when the director checks another angle without advancing the play.
+const lastOrbit=new WeakMap()
 function switchView(i){
  if(!proj.shots[i]||i===proj.index)return
  let was=playing;stop();commit()
  let sec=setSecond()
- let reset=!activeBlock()&&(!!shot().flight!==!!proj.shots[i].flight||i===7||proj.index===7);proj.index=i;let s=shot();seek(reset?0:s.rate?progress(sec,s):t);sync();save()
+ if(shot().film)lastOrbit.set(shot(),t)
+ const reset=!activeBlock()&&(!!shot().flight!==!!proj.shots[i].flight||i===7||proj.index===7)
+ proj.index=i
+ const s=shot(),saved=lastOrbit.get(s)
+ const sameFrame=saved!==undefined&&Math.abs(setSecond(s,saved)-sec)<1e-7
+ seek(reset?0:sameFrame?saved:s.rate?progress(sec,s):t)
+ sync();save()
  if(was&&t<1)$('play').click()
 }
 for(let id of ['withActor','empty'])act(id,()=>{stop();history();if(activeBlock())proj.blocking.enabled=false;shot().actor=shot().ball=id==='withActor';sync();save()})
@@ -644,11 +672,11 @@ act('help',()=>modal('Rehearse your first shot',`
  <p><b>Block the action.</b> In Blocking, drag A, B or C to place a player. Select Draw path and click or drag across the court. Set start and end times on the set clock. Expand returns to the camera. Back to preset keeps your paths.</p>
  <p><b>Frame the shot.</b> Drag to look around, right-drag to pan and scroll to zoom. Use WASD to move, Q and E to move down and up, and Shift to move faster.</p>
  <p><b>Move the camera.</b> Select + for a static shot. Move along the timeline, reposition the camera and press K to save a keyframe. Drag a diamond to retime it. Playing or scrubbing also saves pending camera changes.</p>
- <p><b>Review the play.</b> Space plays or pauses. In Alley-oop, press 1 for the edit, 2 for tracking, 3 for the full court, 4 for the baseline and 5 for the rim. The edit slows to quarter speed at the dunk. Switching views keeps the same set time. Step through frames with ← and →. F expands the viewfinder, G toggles guides, H toggles the overlay and ⌘Z undoes the last edit.</p>
+ <p><b>Review the play.</b> Space plays or pauses. In Alley-oop, press 1 for the edit or film, 2 for tracking, 3 for the full court, 4 for the baseline and 5 for the rim. The standard edit slows to quarter speed. Hang Time freezes the catch for a full camera orbit. Switching views keeps the same set time. Step through frames with ← and →. F expands the viewfinder, G toggles guides, H toggles the overlay and ⌘Z undoes the last edit.</p>
  <p><b>Save your work.</b> Save frame captures a clean PNG. Export renders the current shot. Select the set name to manage project files.</p>`))
 function cameraData(){
  let s=shot()
- return {...(activeBlock()?{blocking:activeBlock()}:{}),fps:s.fps,ratio:s.ratio,hour:s.hour,azimuth:s.az,wet:s.wet,weather:s.weather,shake:s.shake,setStart:s.offset,setSpeed:s.rate,lightEnd:s.endLight?s.sunEnd:s.hour,axis:'Y up, camera forward -Z, YXZ Euler rotations = (-yaw, pitch, -roll) in degrees. t normalized. Handheld offset included.',sensorLongEdgeMM:36,samples:Array.from({length:frames()},(_,i)=>{let a=i/(frames()-1);return {...cameraPose(sampleAt(a),a),frame:i,seconds:i/s.fps,story:setSecond(s,a)}})}
+ return {...(activeBlock()?{blocking:activeBlock()}:{}),...(s.film?{hold,referencePixel:[408,318]}:{}),fps:s.fps,ratio:s.ratio,hour:s.hour,azimuth:s.az,wet:s.wet,weather:s.weather,shake:s.shake,setStart:s.offset,setSpeed:s.rate,lightEnd:s.endLight?s.sunEnd:s.hour,axis:'Y up, camera forward -Z, YXZ Euler rotations = (-yaw, pitch, -roll) in degrees. t normalized. Handheld offset included.',sensorLongEdgeMM:36,samples:Array.from({length:frames()},(_,i)=>{let a=i/(frames()-1);return {...cameraPose(sampleAt(a),a),frame:i,seconds:i/s.fps,story:setSecond(s,a)}})}
 }
 async function pack(video,width,height){
  exporting=true
@@ -664,6 +692,7 @@ async function pack(video,width,height){
  }
  let m=data.samples,first=m[0],last=m.at(-1)
  let desc=(s.edit||s.name==='Quick cut'?'Edited basketball sequence, ':'Single continuous ')+s.duration+'-second shot, '+s.ratio+', '+s.fps+' fps. Use motion.mp4 as a camera and spatial reference. Follow the same pace, parallax and occlusions. Preserve the set layout, light direction and screen positions. Match the opening and closing compositions. Lens at start '+first.lens.toFixed(1)+' mm, at end '+last.lens.toFixed(1)+' mm. '+(s.edit||s.name==='Quick cut'?'Match all edits in the reference video. ':'No cuts. ')
+ if(s.film)desc+='Hold the action at set time 3.76 s while the camera circles the catch. Keep the sun fixed in world space. '
  if(isAttack())desc+='Purple crosses over, accelerates past gold and lofts an alley-oop. Blue cuts in from the left, leaps, catches the lob in the air, and dunks over a late contest. Preserve the ball, pace, net movement and screen positions. '
  else if(activeBlock()?.game)desc+='A soloist without a microphone performs at normal speed in a chest shot, aligned with the hoop. Seven figures in accelerated motion behind the performer, two crossing and five playing basketball. Preserve the exact timing, blocking and slow camera push.'
  else if(clipActive())desc+='Silent performance blocking study. A soloist at natural speed faces the camera, with independently accelerated blue and violet performers crossing behind. Hold the exact paths, framing and timing.'

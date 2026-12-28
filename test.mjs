@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 const deps=path.resolve(process.env.PLATO_DEPS||'node_modules')
 const {build}=await import(deps+'/esbuild/lib/main.js')
 const T=await import(deps+'/three/build/three.module.js')
-const code=(await build({stdin:{contents:"export * from './attack.js';export * from './blocking.js';export * from './views.js';export * from './players.js'",resolveDir:process.cwd()},write:false,bundle:true,format:'cjs',external:['three']})).outputFiles[0].text
+const code=(await build({stdin:{contents:"export * from './hang-time.js';export * from './attack.js';export * from './blocking.js';export * from './views.js';export * from './players.js'",resolveDir:process.cwd()},write:false,bundle:true,format:'cjs',external:['three']})).outputFiles[0].text
 let m={}
 new Function('module','require',code)(m,()=>T)
 let {attackAt,attackSetup,makeViews,trio,locate,player,speedRamp,inverseRamp,checkBlocking}=m.exports
@@ -88,3 +88,33 @@ for(const root of scene.children){
 }
 console.log('PASS · 5,001 instants, 3 clay actors, 5 views, 7 segments, 210 frames')
 console.log(JSON.stringify({floorGap:min.floor,rimGap:min.rim,wristGap:min.wrist1,lobGap:max.lobHand,dunkGap:max.dunkHand},round))
+const {makeFilm,filmTime,filmPosition,sunFromReference,hold}=m.exports
+const pose=(t,x,y,z,yaw,pitch,lens,roll)=>({t,x,y,z,yaw,pitch,lens,roll})
+const film=structuredClone(p),control=structuredClone(p)
+makeFilm(film,pose)
+makeFilm(control,pose,true)
+const shot=film.shots[0],ref=sunFromReference()
+assert.equal(shot.fps*shot.duration,360)
+assert.equal(shot.keys.filter(k=>k.cut).length,6)
+assert.deepEqual(shot.keys,control.shots[0].keys)
+assert.deepEqual(film.blocking,control.blocking)
+for(let i=0;i<film.shots.length;i++){
+ const {az,hour,shake,endLight}=film.shots[i]
+ assert.ok(az===ref.az&&hour===ref.hour&&shake===0&&!endLight)
+ assert.equal(control.shots[i].az-az,90)
+}
+for(let n=0;n<360;n++){
+ const at=filmTime(n/30)
+ assert.ok(at>=0&&at<=5)
+ if(n)assert.ok(at>=filmTime((n-1)/30))
+ if(n>=156&&n<=276)assert.equal(at,hold.instant)
+ else assert.ok(Math.abs(filmPosition(at)-n/30)<1e-6)
+}
+const orbit=shot.keys.filter(k=>k.t>=156/359&&k.t<=276/359)
+assert.equal(orbit.length,41)
+assert.equal(new Set(orbit.map(k=>[k.x,k.y,k.z].join(','))).size,40)
+for(let k of ['x','y','z','yaw','pitch','roll','lens','focus','fstop']){
+ assert.ok(Math.abs(orbit[0][k]-orbit.at(-1)[k])<1e-10)
+}
+console.log('PASS · Hang Time, identical camera paths, 360° orbit, fixed set time, +90° light control')
+console.log('Sun azimuth',ref.az.toFixed(2),'elevation',((18-ref.hour)*15).toFixed(2))
