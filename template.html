@@ -1,0 +1,199 @@
+<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>PLATO   /   Palmetto • Saha 05</title><style>
+/*FONTS*/
+:root{color-scheme:dark;--bg:#101113;--p:#191a1d;--l:#313236;--mut:#999da5;--text:#eeeff1;--a:#ffc05b;--mono:ui-monospace,Menlo,monospace;--r:7px}
+*{box-sizing:border-box;user-select:none}body{font:14px Plex,Arial,sans-serif;margin:0;color:var(--text);background:var(--bg);height:100dvh;display:grid;grid-template-rows:62px 1fr 152px;overflow:hidden}button,select,input{font:inherit;outline-offset:2px;accent-color:var(--a)}button,select{border:none;background:none;color:inherit;cursor:pointer;border-radius:var(--r);white-space:nowrap}button{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 11px;height:34px;font-weight:500}button svg,.icon{width:17px;height:17px;stroke-width:1.75;flex-shrink:0}button:hover:not(:disabled),select:hover{background:#ffffff13}button:disabled{opacity:.31;cursor:default}button:active:not(:disabled){transform:translateY(1px)}button.on,button.on:hover{color:var(--a);background:#ffbe541a}.primary,.primary:hover:not(:disabled){background:var(--a);color:#1e160a;font-weight:600}.primary:hover{filter:brightness(1.09)}.soft{background:#292a2f;border:1px solid #3a3b40}.row,header,section>div,footer>.bar,nav{display:flex;align-items:center;gap:9px}.fill{flex:1}.thin{width:1px;height:22px;background:var(--l);margin:0 6px}.ico{width:32px;padding:0;color:#bdc0c7}.tiny{font:11px var(--mono);letter-spacing:.05em}.mut,small{color:var(--mut)}header{border-bottom:1px solid var(--l);background:var(--p);padding:0 20px;gap:8px}.brand{display:flex;align-items:center;font-size:19px;font-weight:600;letter-spacing:4px;gap:10px;margin-right:8px}.brand svg{width:31px;height:31px;fill:var(--a)}#location{max-width:18vw;overflow:hidden;text-overflow:ellipsis}main{display:grid;grid-template-columns:minmax(0,1fr) 275px;min-height:0}article{display:grid;grid-template-rows:45px 1fr 42px;min-height:0;background:#0c0d0f;min-width:0}nav{padding:0 15px;gap:5px}nav button{font-size:13px;height:29px}#stage{position:relative;overflow:hidden;display:grid;place-items:center;background:#08090b;min-height:0}#frame{position:absolute;overflow:hidden}canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}#hud{position:absolute;inset:0;pointer-events:none;padding:17px;color:#fff;text-shadow:0 1px 4px #000}#hud div{position:absolute;display:flex;align-items:center;gap:8px;background:#10111399;padding:6px 9px;letter-spacing:.03em;border-radius:4px;font:11px var(--mono)}#hud i{width:6px;height:6px;background:var(--a);border-radius:100%}#info{bottom:16px;left:16px}#tc{bottom:16px;right:16px}#guides{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,transparent calc(100% - 1px),#fff5 0) 0 0/33.333333% 100%,linear-gradient(0deg,transparent calc(100% - 1px),#fff5 0) 0 0/100% 33.333333%}#guides:after{content:'';position:absolute;inset:5%;border:1px solid #fff5}#cross{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:23px var(--mono);opacity:.8}.hints{font-size:12px;color:var(--mut);padding:0 19px;gap:17px}.hints span{display:inline-flex;align-items:center;gap:6px}kbd{font:11px var(--mono);border:1px solid #37383c;background:#212225;color:#ccc;padding:2px 5px;border-radius:4px}.hints svg{width:15px;height:15px}aside{background:var(--p);border-left:1px solid var(--l);overflow-y:auto;scrollbar-width:thin;scrollbar-color:#414248 transparent}
+section{border-bottom:1px solid var(--l);padding:17px 18px;display:grid;gap:15px}section>div{justify-content:space-between;font-size:13px}h3{display:flex;align-items:center;gap:9px;font-size:14px;font-weight:600;margin:0}h3 svg{width:17px;height:17px;color:#c6c8ce}label{font-size:13px;color:#c7c9cf}.value{font:12px var(--mono);color:var(--a)}.seg{background:#101114;border-radius:7px;padding:3px;gap:2px}.seg button{padding:0;flex:1;height:26px;color:#aeb0b7;font-size:12px}.seg button.on,.seg button.on:hover{color:white;background:#36373c;box-shadow:0 1px 4px #0005}.ctrl{display:grid;grid-template-columns:1fr;justify-content:stretch;gap:7px}#shot{max-width:28vw;text-overflow:ellipsis;overflow:hidden}.ctrl>div{gap:4px}dialog .list button{overflow:hidden;text-overflow:ellipsis}#frame{left:50%;top:50%;transform:translate(-50%,-50%)}.ctrl>div{display:flex;justify-content:space-between;align-items:center}input[type=range]{margin:0;width:100%;height:12px;appearance:none;background:transparent;cursor:pointer}input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(90deg,var(--a) var(--amt),#424349 var(--amt));border-radius:5px;height:3px}input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;background:#f8f8f8;width:11px;height:11px;border-radius:100%;margin-top:-4px;box-shadow:0 1px 4px #0006}select,input[type=number],input[type=text]{min-width:0;border:1px solid #37383d;border-radius:6px;padding:5px 7px;background:#232428;color:#eeeff3}input[type=number]{width:63px;font:12px var(--mono)}.small{font-size:12px}footer{background:var(--p);border-top:1px solid #393a3f}.bar{height:55px;padding:0 18px}.bar button{font-size:13px}.time{font:13px var(--mono);letter-spacing:.04em;min-width:100px}.bar .ico{width:28px}#play{background:#e6e7ea;color:#15161a;border-radius:50%;width:31px;height:31px}.track{padding:0 24px 0 20px;display:grid;grid-template-columns:125px auto;align-items:end;gap:22px}.track label{height:48px;display:flex;align-items:center;gap:9px}.track svg{width:17px;color:var(--a)}#rail{position:relative;height:79px;cursor:crosshair;touch-action:none}#lane{position:absolute;top:30px;bottom:3px;left:0;right:0;background:linear-gradient(180deg,#2b2a27,#242424);border:1px solid #534638;border-radius:5px}#lane:before{content:'';position:absolute;top:50%;width:100%;height:1px;background:#8a6c39}.tick{position:absolute;top:3px;color:#999da4;font:10px var(--mono);transform:translateX(-50%);pointer-events:none}.tick:after{content:'';display:block;height:7px;margin:4px auto;width:1px;background:#57585e}.key{position:absolute;top:52px;transform:translate(-50%,-50%) rotate(45deg);background:var(--a);width:10px;height:10px;outline:2px solid #262522;cursor:ew-resize}.key.sel{background:white;outline:2px solid var(--a)}#head{position:absolute;top:1px;bottom:-4px;width:1px;background:var(--a);pointer-events:none}#head:before{content:'';position:absolute;top:0;left:-6px;width:13px;height:16px;background:var(--a);clip-path:polygon(0 0,100% 0,100% 66%,50% 100%,0 66%)}
+dialog{padding:22px;border:1px solid #3b3c42;border-radius:13px;background:#1b1c20;color:var(--text);width:min(460px,94vw);box-shadow:0 24px 90px #000a}dialog::backdrop{background:#0009;backdrop-filter:blur(4px)}dialog h2{font-size:19px;margin:0}dialog p{color:#b9bbc3;font-size:14px;line-height:1.55}dialog button{font-size:14px}dialog .list{display:grid;gap:7px;margin:14px 0}dialog .list button{justify-content:flex-start;height:42px}dialog .row{flex-wrap:wrap}progress{width:100%;margin:20px 0}#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:165px;z-index:5;padding:10px 17px;background:#26282c;border:1px solid #46474a;border-radius:8px;box-shadow:0 6px 24px #0008;font-size:13px;pointer-events:none;max-width:80vw}body.full{grid-template-rows:0 1fr 0}body.full :is(header,footer,aside,.hints){display:none}body.full main{grid-row:2;grid-template-columns:1fr}body.full article{grid-template-rows:40px 1fr}[hidden]{display:none!important}
+@media(max-height:820px){body{grid-template-rows:54px 1fr 135px}section{padding:13px 15px;gap:11px}.bar{height:48px}article{grid-template-rows:40px 1fr 35px}}@media(max-width:1080px){.less{display:none!important}main{grid-template-columns:minmax(0,1fr) 240px}.hints{gap:10px}header{gap:4px;padding:0 10px}.bar{gap:5px!important;padding:0 10px}}@media(max-width:780px){.hide,.hints,.brand b{display:none!important}body{overflow:auto;height:auto;display:block}main{display:flex;flex-direction:column}article{height:55dvh;grid-template-rows:40px 1fr}aside{display:grid;grid-template-columns:1fr 1fr;height:32dvh}footer{position:sticky;bottom:0}.bar{overflow-x:auto}.track{grid-template-columns:70px auto}.bar .time{min-width:88px}.full article{height:100dvh}.brand{margin:0}header{height:52px}nav{padding:0 6px}.thin{margin:0 1px}button{padding:0 6px}section{padding:9px}section>div{flex-wrap:wrap}.seg{flex-wrap:nowrap}.value{font-size:11px}#location{font-size:12px}}
+#tabs{margin:12px;position:sticky;top:0;z-index:3;box-shadow:0 -8px 0 var(--p)}#tabs button{font-size:13px;height:31px}
+#views{min-width:108px;margin:0 6px}#views button{min-width:29px;height:22px}#views button.on{color:var(--a)}
+#setClock{right:16px;top:16px}#hud{background:linear-gradient(#fffd,#fffd) top left/18px 2px,linear-gradient(#fffd,#fffd) top left/2px 18px,linear-gradient(#fffd,#fffd) bottom left/18px 2px,linear-gradient(#fffd,#fffd) bottom left/2px 18px,linear-gradient(#fffd,#fffd) top right/18px 2px,linear-gradient(#fffd,#fffd) top right/2px 18px,linear-gradient(#fffd,#fffd) bottom right/18px 2px,linear-gradient(#fffd,#fffd) bottom right/2px 18px;background-repeat:no-repeat}
+#camPage section:first-child,#setPage section:first-child{padding-top:6px}
+#actionMoments summary{cursor:pointer;font-size:13px;padding:4px 0}#events{margin-top:8px;display:grid;gap:4px;grid-template-columns:1fr}#events button{justify-content:space-between;background:#222328;font-size:13px}#events span{color:var(--a);font:12px var(--mono)}
+#hour::-webkit-slider-runnable-track{background:linear-gradient(90deg,#53618a,#e9a366 26%,#faf1ba 40%,#a4d6e7,#ffa970 72%,#51447c 87%,#233968);height:5px}
+#hour::-webkit-slider-thumb{margin-top:-3px}.beat{position:absolute;top:69px;width:4px;height:6px;background:#6dd8cb;border-radius:1px;pointer-events:none}
+input[type=checkbox]{width:16px;height:16px;cursor:pointer}textarea{width:100%;resize:vertical;font:14px Plex,sans-serif;line-height:1.45;border-radius:6px;border:1px solid #37383d;background:#111214;color:#eee;padding:9px;user-select:text}
+#modal:has(#designSave){width:min(620px,96vw)}.ref{max-width:100%;max-height:28vh;display:block;margin:8px auto}
+@media(max-width:780px){aside{display:block}#tabs{margin:3px 8px}#camPage,#setPage{display:grid;grid-template-columns:1fr 1fr}#shot{max-width:23vw}#views{min-width:88px;gap:0}#views button{min-width:22px}nav{gap:2px}nav .ico{width:26px}#hud div{font-size:9px}#camPage>section{min-width:0}}
+#views #a4{padding:0 8px}#views{min-width:150px}#views button{flex:auto}#hours button{padding:0 4px}#camPage section{align-content:start}#guides{opacity:.8}#camPage section,#setPage section{align-content:start}
+@media(max-width:780px){#views{min-width:126px}#shot{max-width:18vw}#views #a4{padding:0 3px}#views button{font-size:11px}#design{padding:0 6px}#project{padding:0 4px}nav{overflow-x:auto}#stage{min-height:100px}header{position:sticky;top:0;z-index:5}#tabs{position:sticky}body{height:100dvh;display:grid;grid-template-rows:49px minmax(0,1fr) 132px;overflow:hidden}header{height:49px}article{height:58%;flex-shrink:0}aside{height:42%}.track{gap:12px;padding-left:8px}#rail{height:76px}#full{min-width:24px}.full main{height:100vh}.full article{height:100%}}
+body{grid-template-columns:minmax(0,1fr)}header,main,article,footer{min-width:0}#views{flex-shrink:0}header{overflow-x:auto}.track{grid-template-columns:minmax(0,125px) minmax(0,1fr)}
+@media(max-width:780px){.track{grid-template-columns:68px minmax(0,1fr)}nav,.bar{scrollbar-width:none}#design{display:flex}.bar button{flex-shrink:0}#hud div{padding:4px 6px}#hud{padding:8px}#setClock{top:8px;right:8px}#info{left:8px;bottom:8px}#tc{right:8px;bottom:8px}}
+#duration{min-width:46px;text-align:center;padding:0 2px;appearance:textfield}#duration::-webkit-inner-spin-button{appearance:none}#views #a5.on,#views #a6.on{background:#eab857;color:#16120e}#a5,#a6{padding-inline:7px}#views{min-width:230px}
+@media(max-width:780px){#views{min-width:186px}#views #a5,#views #a6{font-size:11px;padding-inline:3px}#shot{max-width:17vw}#fps{min-width:62px;padding-inline:3px}#marks .key{width:7px;height:7px;outline-width:1px}}
+
+#views #a7,#views #a8{padding-inline:6px}#views #a8.on,#views #a7.on{background:var(--a);color:#221909}
+#photo{position:absolute;inset:0;pointer-events:none;width:100%;height:100%;clip-path:inset(0 50% 0 0)}
+#divide{position:absolute;inset:0 auto 0 50%;width:2px;background:#fff;pointer-events:none;box-shadow:0 0 4px #10101077}
+#divide span{font:600 10px var(--mono);position:absolute;top:47%;background:#101113df;padding:6px 9px;letter-spacing:.7px;white-space:nowrap}
+#divide span:first-child{right:2px}#divide span:last-child{left:2px}
+#weather button{padding:0 5px}#matched{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+#matched button{height:35px;font-size:13px;background:linear-gradient(110deg,#d7b27f25,#222327);border:1px solid #ffffff18}
+#matched button:nth-child(2){background:linear-gradient(110deg,#80dcde30,#22282c)}
+#matched button:nth-child(3){background:linear-gradient(110deg,#8a95ed31,#22242b)}
+#matched button:nth-child(4){background:linear-gradient(110deg,#76b2cf30,#242937)}
+#matched button.on{border-color:var(--a);color:var(--a)}
+#matched button:hover{filter:brightness(1.28)}
+#stack .ctrl{gap:7px}#stack .row{display:flex;justify-content:space-between}
+#stack{gap:11px}#wipe{width:100%}#stack button svg{width:15px;height:15px}#stack #match{font-size:13px}
+#stack #match.on{color:var(--a)}#stack #slide{width:100%;--amt:50%}
+nav{overflow-x:auto;scrollbar-width:none}nav>*{flex-shrink:0}#shot{max-width:12vw}
+@media(max-width:980px){#views{min-width:183px}#views button{min-width:20px;font-size:11px}#views #a7,#views #a8{padding-inline:3px}#shot{max-width:10vw}}
+#stack #four{font-size:13px}#stack #slide{margin-block:3px}#stack>.row{flex-wrap:nowrap}
+@media(max-width:780px){#stack{gap:8px}#stack #matched button{font-size:12px;padding:0 3px}#stack #match{padding:0 5px}#stack{min-width:0}#stack h3{gap:5px}}
+@media(max-width:520px){#setPage{grid-template-columns:1fr}#stack #matched button{height:28px}#stack #matched{grid-template-columns:auto auto auto auto}}
+
+#board{position:absolute;inset:0;touch-action:none}
+#blockPage section{gap:12px;padding-top:10px;padding-bottom:13px}
+#blockPage .seg{display:flex;flex-wrap:nowrap}
+#blockPage .seg button{height:31px;gap:5px;font-size:13px}
+#people{gap:6px;flex-wrap:nowrap}
+#people button{flex:1;border:1px solid #3b3c42;background:#242529;gap:7px}
+#people button.chosen{border-color:var(--who);color:var(--who);background:color-mix(in srgb,var(--who) 11%,#17181b)}
+#people i{width:10px;height:10px;border-radius:50%;background:var(--who)}
+#blockHint{line-height:1.4;color:#bbbec5}
+#monitor{display:block;position:relative;width:100%;aspect-ratio:16/9;background:#090a0c;border-radius:5px;overflow:hidden}
+#monitor #v{cursor:zoom-in}#monitor :is(#guides,#hud){display:none}
+#blockPage h3 .value{margin-left:auto}
+#blockPage .row,.blockTime{flex-wrap:nowrap}
+.blockTime label{flex:1;display:grid;gap:5px;min-width:0;font-size:12px}
+.blockTime input{width:100%;font:13px var(--mono)}
+#blockWarn{color:var(--a)}
+#blockPage .soft{font-size:12px;padding:0 8px;gap:4px;flex:1}
+#blockPage .soft svg{width:15px}
+#blockPage #showCamera{padding:0;font-size:12px;color:var(--a);height:23px}
+#blockPage #showCamera svg{width:14px}
+#blockPage #backToCast{font-size:12px;color:#b7bac2;height:27px}
+#blockPage section:first-child{padding-top:3px}
+#blockPage section{min-width:0;grid-template-columns:minmax(0,1fr)}
+#blockBadge{font:12px var(--mono);color:var(--a)}
+body.mapping :is(#home,#grid,#hudBtn,#prev,#key,#next,#del,.camHints,nav>.thin){display:none}
+body.mapping #lane{background:#1a2024;border-color:#344047}
+.routeBand{position:absolute;height:6px;border-radius:2px;pointer-events:none}
+body.mapping #head{background:white}
+#blockHints{font-size:12px;gap:14px}
+#blockHints i{display:inline-block;width:8px;height:8px;border:1px solid #ccd8dc;background:#dae7ea;border-radius:50%;margin-right:5px}
+#blockHints b{font:11px var(--mono);color:#bec7cb;letter-spacing:.06em}
+@media(max-width:780px){#blockPage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#blockPage section{padding:8px;gap:8px;align-content:start}#blockPage section:nth-child(2){grid-column:1}#blockPage section:nth-child(3){grid-column:2;grid-row:1/3}#blockPage .soft svg{display:none}#blockPage .soft{padding:0 3px}#blockPage #showCamera{font-size:11px}#blockPage #showCamera svg{display:none}#blockPage #backToCast{white-space:normal;height:auto}}
+@media(max-width:550px){#blockPage{display:block}#blockPage section{padding:8px 13px}#blockPage #monitor{max-height:165px}#blockPage #backToCast{height:30px}}
+
+@media(min-width:781px) and (max-height:860px){
+ #blockPage section{gap:7px;padding:8px 14px}
+ #blockPage .seg button,#people button,#blockPage .soft{height:28px}
+ #blockPage #backToCast{height:24px}
+ #blockPage #monitor{max-height:clamp(102px,17vh,142px)}
+ #blockPage .ctrl{gap:4px}
+ #blockPage #faceCtrl{display:flex;align-items:center;gap:10px}
+ #blockPage #faceCtrl[hidden]{display:none}
+ #faceCtrl label{white-space:nowrap}
+ #faceCtrl>div{gap:5px}
+ #blockPage #face{min-width:0}
+ .mapping #tabs{margin:7px 9px}
+ #blockHint{font-size:11.5px}
+ #blockPage .blockTime input{padding:3px 5px}
+}
+@media(min-width:781px) and (max-height:746px){
+ #blockPage section{gap:6px;padding:6px 13px}
+ #blockPage #monitor{max-height:110px}
+ #blockPage .blockTime{gap:7px}
+ #blockPage .blockTime label{gap:3px}
+ #blockPage #backToCast{height:20px}
+ #blockPage #widePreview{height:24px}
+ #blockPage #showCamera{height:18px}
+}
+body.mapping :is(#tabs,#blockPage){min-width:0}
+body.mapping #tabs{background:#101114}
+body.mapping #frame{pointer-events:auto}
+#blockPage #monitor{cursor:zoom-in}
+#blockPage #faceCtrl .value{min-width:34px;text-align:right}
+#blockPage #blockWarn{font-size:11px}
+#blockPage .ctrl{min-width:0}
+#blockBadge{letter-spacing:.05em}
+#helpBlock{line-height:1.5}
+
+#clipControls{padding:10px 14px 12px;border-bottom:1px solid var(--l);display:grid;gap:10px}
+#clipControls h3{font-size:13px}#clipControls small{color:var(--a);margin-left:auto;font-size:12px;font-weight:500}
+#clipControls .tempo{display:grid;grid-template-columns:60px 1fr 41px;align-items:center;gap:8px}
+.tempo button{font-size:12px;padding:0;height:22px;gap:6px;justify-content:start}
+.tempo button i{width:9px;height:9px;border-radius:50%;background:var(--color)}
+.tempo output{font:12px var(--mono);color:var(--color);text-align:right}
+.tempo input{min-width:0}
+.tempo input::-webkit-slider-runnable-track{background:linear-gradient(90deg,var(--color) var(--amt),#43464d var(--amt))}
+#clipControls>button{height:28px;font-size:12px}#clipControls .clipLegend{font-size:11px;color:var(--mut);margin:0}
+body.mapping #clipControls>button,body.mapping #clipControls .clipLegend,body.musicVideo :is(#backToCast,#widePreview,#cast,#timing,#new,#design){display:none}
+body.musicVideo #views{min-width:110px}
+body.musicVideo #views button{padding-inline:7px}
+body.musicVideo #views button.on{color:var(--a)}
+#clipControls #pickA{margin-left:auto;height:25px;color:var(--a);font-size:12px;padding:0 7px}
+#soloTools label{display:flex;gap:8px;align-items:center;font-size:13px;cursor:pointer}
+#soloTools input{accent-color:var(--a)}
+body.mapping #pickA{display:none}
+#people.squad{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:4px}
+#extraSpeed{display:grid;grid-template-columns:58px 1fr 40px;align-items:center;gap:7px}
+#extraSpeed output,#gameRead{color:var(--a);font-size:12px}
+#extraSpeed label,#gameSpeed label{font-size:12px}
+#clipControls:has(#gameSpeed:not([hidden])) .clipLegend{display:none}
+body.musicVideo #people button:first-child{flex:1.6}
+body.musicVideo #people button{padding-inline:4px}
+body.musicVideo #blockPage section{gap:7px;padding-block:8px}
+body.musicVideo .blockTime{display:none}
+body.musicVideo #hud #cross{display:none}
+body.musicVideo #clipControls:has(~ #setPage:not([hidden])){display:none}
+body.musicVideo #blockPage #monitor{max-height:140px}
+@media(min-width:781px) and (max-height:770px){body.mapping #clipControls{padding-block:3px;gap:4px}body.musicVideo #blockPage #monitor{max-height:104px}body.musicVideo #blockPage section{gap:5px;padding-block:4px}}
+@media(max-width:780px){#clipControls{grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:6px 10px;gap:6px 18px}#clipControls h3{grid-column:1/-1}#clipControls .clipLegend{align-self:center}body.musicVideo #blockPage section{gap:5px;padding-block:4px}body.musicVideo #monitor{max-height:124px}body.musicVideo #people button{height:27px}body.musicVideo #blockPage #blockHint{font-size:11px}}
+@media(max-width:550px){#clipControls{grid-template-columns:minmax(0,1fr);gap:4px}#clipControls .clipLegend{display:none}}
+#rallyBeats{display:grid;grid-template-columns:1fr 1fr;gap:5px}#rallyBeats button{font-size:12px;justify-content:center;background:#292b30;border:1px solid #383b42;border-radius:6px;padding:0 4px;height:29px}
+#rallyBeats button.on{color:#ffc36a;background:#433424;border-color:#79552d}
+#views button{font-size:11px;padding:0 6px;min-width:0}
+@media(max-width:700px){#views button{padding:0 4px;font-size:10px}#views{margin-inline:3px}#rallyBeats button{font-size:11px}}
+</style>
+<header><div class="brand"><svg viewBox="0 0 32 32"><path d="M1 27 12 5h6L7 27zm9 0L21 5h6L16 27zm9 0 9-18 3 6-6 12z"/></svg><b>PLATO</b></div><span class="thin"></span><button id="project" title="Set ve proje dosyaları"><span id="location">Palmetto</span>@chevron-down</button><button id="design" class="soft" title="Sahne tasarımı">@notebook-pen<span class="hide">Sahne tasarımı</span></button><span class="fill"></span><button id="undo" class="ico hide" title="Geri al  ⌘Z">@undo-2</button><button id="redo" class="ico hide" title="Yinele  ⇧⌘Z">@redo-2</button><button id="help" class="ico" title="Kullanım ve kısayollar">@circle-help</button><span class="thin"></span><button class="soft" id="still" aria-label="Kare al" title="Kılavuzsuz PNG kaydet">@camera<span class="hide">Kare al</span></button><button class="primary" id="export">@arrow-up-from-line Dışa aktar</button></header>
+<main><article><nav><button id="shots">@clapperboard<span id="shot"></span>@chevron-down</button><button class="ico" id="new" title="Yeni sabit plan">@plus</button><span class="fill"></span><div class="seg" id="views"><button id="a1">01</button><button id="a2">02</button><button id="a3">03</button><button id="a4">Kurgu</button><button id="a5">Uçuş</button><button id="a6">Yan</button><button id="a7">Genel</button><button id="a8">Giriş</button></div><span class="thin"></span><button class="ico" id="home" title="Başlangıç konumuna dön">@locate-fixed</button><button class="ico" id="grid" title="Üçler kuralı ve güvenli alan (G)">@grid-3x3</button><button class="ico on" id="hudBtn" title="Vizör bilgileri (H)">@scan-line</button><span class="thin"></span><button class="ico" id="full" title="Büyük vizör (F)">@maximize</button></nav>
+<div id="stage"><canvas id="board" hidden aria-label="Kuşbakışı saha" tabindex="0"></canvas><div id="frame"><canvas id="v"></canvas><img id="photo" hidden alt="Yüklenen saha referansı"><div id="divide" hidden><span>REFERANS</span><span>3D</span></div><div id="guides" hidden></div><div id="hud"><div id="setClock"></div><div><i></i><span id="live">KAMERA A</span></div><span id="cross">+</span><div id="info"></div><div id="tc"></div></div></div></div>
+<nav id="blockHints" class="hints" hidden><b>KUŞBAKIŞI</b><span><i></i>Kamera</span><span class="fill"></span><span>1 m ızgara</span><span><kbd>Boşluk</kbd> Oynat</span></nav><nav class="hints camHints"><span><kbd>W A S D</kbd> Hareket</span><span><kbd>Q E</kbd> Yükseklik</span><span>@mouse-pointer-2 Sürükle · Bakış</span><span class="less">@mouse Tekerlek · Lens</span><span class="fill"></span><span><kbd>K</kbd> Anahtar</span></nav></article>
+<aside><div class="seg row" id="tabs"><button id="camTab" class="on">Kamera</button><button id="setTab">Set</button><button id="blockTab">Blocking</button></div><div id="clipControls" hidden>
+<h3>@users Arka plan <button class="soft" id="pickA" title="Solisti yerleştir">@move Solist · 1×</button></h3>
+<div class="tempo" style="--color:#68afff"><button id="pickB" title="B rotasını düzenle"><i></i>B Mavi</button><input id="speedB" type="range" min="0" max="10" step="0.25" aria-label="Mavi oyuncunun hızı"><output id="readB" for="speedB"></output></div>
+<div class="tempo" style="--color:#c49aff"><button id="pickC" title="C rotasını düzenle"><i></i>C Mor</button><input id="speedC" type="range" min="0" max="10" step="0.25" aria-label="Mor oyuncunun hızı"><output id="readC" for="speedC"></output></div>
+<div class="tempo" id="gameSpeed" hidden><label for="gameTempo">Oyun</label><input id="gameTempo" type="range" min="1" max="10" step=".25" aria-label="Basketbol temposu"><output for="gameTempo" id="gameRead"></output></div>
+<span class="clipLegend">0× durur · Rotalar gidiş dönüş</span><button class="soft" id="editClip">@route Rotaları düzenle</button>
+</div><div id="camPage"><section id="rally" hidden><h3>@clapperboard Hücum anları</h3><div id="rallyBeats"></div></section><section><h3>@aperture Kamera</h3><div class="ctrl"><div><label>Odak uzaklığı</label><span class="value" id="vLens"></span></div><input aria-label="Odak uzaklığı" type="range" id="lens" min="14" max="135"></div><div class="seg" id="lenses"></div>
+<div><label for="ratio">En boy oranı</label><select id="ratio"><option>2.39:1</option><option>2:1</option><option>16:9</option><option>4:3</option><option>1:1</option><option>9:16</option></select></div><div id="heightCtrl" class="ctrl"></div><div id="pitchCtrl" class="ctrl"></div><div class="seg" id="tilts"></div><div id="rollCtrl" class="ctrl"></div></section>
+<section><h3>@move-3d Hareket</h3><div><label>Geçiş</label><select id="ease"><option value="spline">Akıcı</option><option value="linear">Doğrusal</option><option value="soft">Yavaş gir / çık</option></select></div><div id="shakeCtrl" class="ctrl"></div></section><section><h3>@layers Lens katmanı</h3><div class="ctrl" id="focusCtrl"></div><div class="ctrl" id="fstopCtrl"></div><small>Netlik, diyafram ve odak uzaklığı K ile kameraya kaydedilir.</small></section></div>
+<div id="setPage" hidden><section id="stack">
+<div class="row"><h3>@sun Atmosfer</h3><button id="match" class="soft">@image Kıyasla</button></div>
+<div id="wipe" hidden><input type="range" min="0" max="100" value="50" id="slide" aria-label="Referans payı"></div>
+<div id="matched"><button id="look0">Altın saat</button><button id="look1">Gündüz</button><button id="look2">Gece</button><button id="look3">Yağmur sonrası</button></div>
+<div><label for="lock">Tüm planlara uygula</label><input type="checkbox" id="lock"></div>
+<div id="hourCtrl" class="ctrl"></div><div id="azCtrl" class="ctrl"></div><div class="seg" id="weather"><button id="w0">Açık</button><button id="w1">Bulutlu</button><button id="w2">Yağmur</button></div>
+<div id="wetCtrl" class="ctrl"></div><button id="four" class="soft">@download Dört ışık testi</button>
+<div class="seg" id="hours" hidden></div></section><section id="cast"><h3>@layers Sahne katmanları</h3><div class="seg"><button id="withTrio" hidden>ABC</button><button id="withActor">Aksiyon</button><button id="empty">Boş set</button></div><div><label for="actor">Oyuncular</label><input type="checkbox" id="actor"></div><div><label for="ball">Basketbol topu</label><input type="checkbox" id="ball"></div><div><label for="props">Bank ve eşyalar</label><input type="checkbox" id="props"></div></section>
+<section><h3>@sun Işık geçişi</h3><div class="ctrl" id="powerCtrl"></div><div><label for="endLight">Plan sonunda ışığı değiştir</label><input type="checkbox" id="endLight"></div><div id="sunEndCtrl" class="ctrl"></div></section><section id="timing"><h3>@timer Set saati <span class="value" id="elapsed"></span></h3><div id="offsetCtrl" class="ctrl"></div><div class="seg" id="speeds"></div><small>Hızı ve başlangıcı değiştirerek hücumun bir bölümünü çek.</small><details id="actionMoments"><summary>Aksiyon anları</summary><div id="events"></div></details></section>
+</div>
+<div id="blockPage" hidden>
+<section>
+<h3>@users Oyuncular<span class="value" id="blockClock"></span></h3>
+<div id="people"></div>
+<div id="extraSpeed" hidden><label id="extraName" for="extraTempo"></label><input type="range" min="0" max="10" step=".25" id="extraTempo"><output id="extraRead" for="extraTempo"></output></div>
+<div id="soloTools" hidden><label><input type="checkbox" id="followSolo" checked> Kamerayı da taşı</label></div>
+<div class="seg"><button id="btmove">@move Yerleştir</button><button id="btdraw">@route Rota çiz</button></div>
+<small id="blockHint"></small>
+</section>
+<section>
+<h3>@route Rota<span class="value" id="routeInfo"></span></h3>
+<div class="blockTime"><label>Başlangıç (sn)<input id="bstart" type="number" min="0" max="124.9" step="0.1"></label><label>Bitiş (sn)<input id="bend" type="number" min="0.1" max="125" step="0.1"></label></div>
+<div class="ctrl" id="faceCtrl"><div><label for="face">Bakış yönü</label><span class="value" id="faceValue"></span></div><input type="range" min="-180" max="180" id="face"></div>
+<div class="row"><button class="soft" id="pointUndo">@undo-2 Son nokta</button><button class="soft" id="clearPath">@trash-2 Rotayı sil</button></div>
+<small id="blockWarn" hidden></small>
+</section>
+<section>
+<div class="row"><h3>Canlı kamera</h3><button id="showCamera">@expand Büyüt</button></div>
+<div id="monitor"></div>
+<button id="widePreview" class="soft" title="Tüm sahayı gören ayrı bir kamera planı aç">@camera Geniş prova planı</button>
+<button id="backToCast">@arrow-left Hazır sahneye dön</button>
+</section></div></aside></main>
+<footer><div class="bar"><button class="ico" id="start" title="Başa dön">@skip-back</button><button class="ico" id="play" title="Oynat / Durdur (Boşluk)">@play</button><button class="ico" id="end" title="Sona git">@skip-forward</button><button class="ico" id="loop" title="Döngü">@repeat</button><span class="time" id="clock"></span><span class="thin"></span><label class="hide">Süre</label><input id="duration" aria-label="Saniye" type="number" min="1" max="60" step="1"><span class="mut small">sn</span><select id="fps" aria-label="Kare hızı" class="small"><option>24 fps</option><option>25 fps</option><option>30 fps</option><option>48 fps</option></select><span class="fill"></span><span hidden id="blockBadge">A · B · C</span><button class="ico" id="prev" title="Önceki anahtar">@chevron-left</button><button class="soft" id="key">@diamond-plus<span id="keyText">Anahtar ekle</span></button><button class="ico" id="next" title="Sonraki anahtar">@chevron-right</button><button id="del" class="ico" title="Anahtarı sil">@trash-2</button></div><div class="track"><label>@spline <span id="laneTitle">Kamera</span> <span class="fill"></span><span class="tiny mut" id="count"></span></label><div id="rail"><div id="lane"></div><div id="marks"></div><div id="head"></div></div></div></footer>
+<dialog id="modal"></dialog><div id="toast" hidden></div>
+<script>/*APP*/</script>
+</html>

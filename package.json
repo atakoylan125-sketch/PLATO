@@ -1,0 +1,21 @@
+{
+  "name": "plato",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node test.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "type": "commonjs",
+  "dependencies": {
+    "@fontsource/ibm-plex-sans": "^5.3.0",
+    "esbuild": "^0.25.12",
+    "fflate": "^0.8.3",
+    "lucide-react": "^0.475.0",
+    "mp4-muxer": "^5.2.2",
+    "three": "^0.175.0"
+  },
+  "private": true
+}
