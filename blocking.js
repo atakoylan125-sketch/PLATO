@@ -13,9 +13,9 @@ export function trio(){
  return {enabled:true,tracks:[[0,-.8],[-2.5,-5.5],[2.5,-5.5]].map((p,i)=>({pts:[p],start:0,end:4,yaw:[0,150,-150][i]}))}
 }
 export function checkBlocking(b){
- if(b?.play==='attack')for(const r of b.tracks)if(r.times&&(!Array.isArray(r.times)||r.times[0]!==0||r.times.at(-1)!==1||r.times.some((t,i)=>!Number.isFinite(t)||(i&&t<=r.times[i-1]))))throw Error('Geçersiz rota zamanları')
+ if(b?.play==='attack')for(const r of b.tracks)if(r.times&&(!Array.isArray(r.times)||r.times[0]!==0||r.times.at(-1)!==1||r.times.some((t,i)=>!Number.isFinite(t)||(i&&t<=r.times[i-1]))))throw Error('Invalid path timing')
  if(b===undefined)return
- if(!b||typeof b.enabled!=='boolean'||!Array.isArray(b.tracks)||(b.game!==undefined&&(b.play!=='clip'||!Number.isFinite(b.game)||b.game<1||b.game>10))||b.tracks.length!==(b.game?8:3)||b.tracks.some(r=>!r||(r.speed!==undefined&&(!Number.isFinite(r.speed)||r.speed<0||r.speed>10))||![r.start,r.end,r.yaw].every(Number.isFinite)||r.start<0||r.end>125||r.start>=r.end||Math.abs(r.yaw)>180||!Array.isArray(r.pts)||!r.pts.length||r.pts.length>160||r.pts.some(p=>!Array.isArray(p)||p.length!==2||!p.every(Number.isFinite)||dist(p,bound(p))>.001)))throw Error('Geçersiz blocking verisi')
+ if(!b||typeof b.enabled!=='boolean'||!Array.isArray(b.tracks)||(b.game!==undefined&&(b.play!=='clip'||!Number.isFinite(b.game)||b.game<1||b.game>10))||b.tracks.length!==(b.game?8:3)||b.tracks.some(r=>!r||(r.speed!==undefined&&(!Number.isFinite(r.speed)||r.speed<0||r.speed>10))||![r.start,r.end,r.yaw].every(Number.isFinite)||r.start<0||r.end>125||r.start>=r.end||Math.abs(r.yaw)>180||!Array.isArray(r.pts)||!r.pts.length||r.pts.length>160||r.pts.some(p=>!Array.isArray(p)||p.length!==2||!p.every(Number.isFinite)||dist(p,bound(p))>.001)))throw Error('Invalid blocking data')
 }
 // Rounded corners, with arc length shared by the plan view and the 3D scene.
 const cache=new WeakMap()
@@ -261,7 +261,7 @@ export function board({data,time,camera,translateCamera,save,history,halt,redraw
  $('people').classList.toggle('squad',!!data().game)
  $('extraSpeed').hidden=!data().game||selected<3
  if(data().game&&selected>=3){
- $('extraName').textContent=names[selected]+' · Hız'
+ $('extraName').textContent=names[selected]+' · Speed'
  $('extraTempo').value=cur().speed
  $('extraRead').textContent=cur().speed+'×'
  $('extraTempo').style.setProperty('--amt',cur().speed*10+'%')
@@ -272,21 +272,21 @@ export function board({data,time,camera,translateCamera,save,history,halt,redraw
  let r=cur(),length=path(r).length
  for(let [i,b] of [...$('people').children].entries()){
  b.hidden=!data().tracks[i]
- b.setAttribute('aria-label',musicVideo()&&!i?'A Solist':'Oyuncu '+names[i])
- b.lastChild.textContent=musicVideo()&&!i?'A Solist':names[i]
+ b.setAttribute('aria-label',musicVideo()&&!i?'A Soloist':'Player '+names[i])
+ b.lastChild.textContent=musicVideo()&&!i?'A Soloist':names[i]
  b.classList.toggle('chosen',selected===i);b.setAttribute('aria-pressed',selected===i)
  }
  for(let id of ['move','draw']){$('bt'+id).classList.toggle('on',mode===id);$('bt'+id).setAttribute('aria-pressed',mode===id)}
  el.style.cursor=mode==='draw'?'crosshair':'grab'
- $('blockHint').textContent=solo()?'Sarı A’yı sürükle veya sahada bir yere dokun.':mode==='move'?'Oyuncuyu veya rota noktasını sürükle.':'Sahaya tıkla veya basılı tutup çiz.'
- $('routeInfo').textContent=solo()?'Solist · 1×':names[selected]+'  ·  '+length.toFixed(1)+' m'
+ $('blockHint').textContent=solo()?'Drag the yellow player (A) or tap a spot on the court.':mode==='move'?'Drag a player or a point on the path.':'Click the court or drag to draw.'
+ $('routeInfo').textContent=solo()?'Soloist · 1×':names[selected]+'  ·  '+length.toFixed(1)+' m'
  $('pointUndo').disabled=$('clearPath').disabled=r.pts.length<2
  $('faceCtrl').hidden=r.pts.length>1
  $('face').value=r.yaw;$('faceValue').textContent=r.yaw+'°'
  $('face').style.setProperty('--amt',(r.yaw+180)/3.6+'%')
  for(let k of ['start','end'])if(document.activeElement!==$('b'+k))$('b'+k).value=r[k]
  let [lo,hi]=range()
- $('blockWarn').textContent=musicVideo()?'':length&&hi===lo?'Set saati donmuş. Set sekmesinden hız seç.':length&&(r.start>=hi||r.end<=lo)?'Hareket bu planın zaman aralığı dışında.':length&&r.end>hi+.05?'Plan rotadan önce bitiyor. Süreyi uzatabilirsin.':!musicVideo()&&length/(r.end-r.start)>9?'Hız 9 m/sn üzerinde. Bitişi geciktirebilirsin.':''
+ $('blockWarn').textContent=musicVideo()?'':length&&hi===lo?'Set clock paused. Choose a speed in the Set tab.':length&&(r.start>=hi||r.end<=lo)?'The movement falls outside this shot.':length&&r.end>hi+.05?'The shot ends before the path does. Extend its duration to see the full path.':!musicVideo()&&length/(r.end-r.start)>9?'Speed exceeds 9 m/s. Try a later end time.':''
  $('blockWarn').hidden=!$('blockWarn').textContent
  paint()
  }
@@ -295,7 +295,7 @@ export function board({data,time,camera,translateCamera,save,history,halt,redraw
  $('btdraw').onclick=()=>{mode='draw';ui()}
  $('people').replaceChildren(...Array.from(names,(name,i)=>{
  let b=document.createElement('button');b.style.setProperty('--who',colors[i]);b.innerHTML='<i></i>'+name
- b.setAttribute('aria-label','Oyuncu '+name);b.onclick=()=>select(i);return b
+ b.setAttribute('aria-label','Player '+name);b.onclick=()=>select(i);return b
  }))
  $('clearPath').onclick=()=>edit(r=>r.pts=r.pts.slice(0,1))
  $('pointUndo').onclick=()=>edit(r=>r.pts=r.pts.slice(0,-1))
@@ -307,7 +307,7 @@ export function board({data,time,camera,translateCamera,save,history,halt,redraw
  for(let k of ['start','end'])$('b'+k).onchange=e=>{
  let r=cur(),v=Number(e.target.value)
  if(!e.target.value||!Number.isFinite(v)||v<0||v>125||(k==='start'?v>=r.end:v<=r.start)){
- e.target.value=r[k];notify('Bitiş, başlangıçtan sonra olmalı.');return
+ e.target.value=r[k];notify('End time must be later than start time.');return
  }
  edit(r=>r[k]=v)
  }
@@ -338,7 +338,7 @@ export function board({data,time,camera,translateCamera,save,history,halt,redraw
  if(dist(r.pts.at(-1),p)<.12)return
  if(r.pts.length>=160){
  if(drag.changed&&drag.raw.length<159)r.pts=drag.raw.slice(0,-1).concat(simplify(r.pts.slice(drag.raw.length-1)))
- if(r.pts.length>=160){if(!drag.warned)notify('Rota 160 noktaya ulaştı.');drag.warned=true;return}
+ if(r.pts.length>=160){if(!drag.warned)notify('The path has reached the 160-point limit.');drag.warned=true;return}
  }
  begin();r.pts=[...r.pts,p];paint();redraw()
  }

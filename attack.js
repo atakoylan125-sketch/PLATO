@@ -9,7 +9,7 @@ const turn=(a,b,u)=>a+atan2(sin(b-a),cos(b-a))*u
 const toward=([x,z],[u,v])=>atan2(u-x,z-v)
 const pulse=(a,b,c,d,t)=>S(a,b,t)*(1-S(c,d,t))
 const jump=(a,b,t)=>max(0,g*.5*(t-a)*(b-t))
-export const cues=[[0,'Hızlı hücum'],[.83,'Çapraz dripling'],[1.32,'Çalım'],[2.4,'Penetre'],[L,'Havadan pas'],[3.405,'Kalkış'],[C,'Havada yakalama'],[3.88,'Blok girişimi'],[3.97,'Smaç'],[4.115,'Basket'],[4.35,'İniş']]
+export const cues=[[0,'Fast break'],[.83,'Crossover'],[1.32,'Drive past'],[2.4,'Drive to the rim'],[L,'Lob pass'],[3.405,'Takeoff'],[C,'Midair catch'],[3.88,'Block attempt'],[3.97,'Dunk'],[4.115,'Basket'],[4.35,'Landing']]
 export const beat=t=>cues.filter(x=>x[0]<=t+.0001).at(-1)?.[1]||cues[0][1]
 // Integrate the speed curve: 5 real seconds, a 7 second cut, quarter speed at the rim.
 function easeIntegral(x){
@@ -33,7 +33,7 @@ export function attackSetup(p){
   const a=routes[i]
   Object.assign(r,{pts:a.map(([t,x,z])=>[x,z]),start:0,end:a.at(-1)[0],times:a.map(v=>v[0]/a.at(-1)[0])})
  })
- p.design={location:'Palmetto · Gün batımı, beton saha ve palmiyeler.',character:'A sarı savunmacı, B mavi bitirici, C mor oyun kurucu.',props:'Bir basketbol topu, iki pota.',beat:'Mor çapraz driplingle sağa çıkar. Mavi soldan keser, lobu havada yakalar ve blok girişimini aşarak tek elle smaç basar.'}
+ p.design={location:'Palmetto · A concrete court lined with palm trees at sunset.',character:'A in yellow defends. B in blue finishes at the rim. C in purple runs the offense.',props:'One basketball and two hoops.',beat:'Purple crosses over to the right and throws a lob. Blue cuts in from the left, catches the ball in midair and dunks one-handed over the defender.'}
 }
 // Shape-preserving Hermite curves. Timing survives path translation and duration changes.
 export function timedPath(r,t){

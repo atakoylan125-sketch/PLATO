@@ -1,39 +1,32 @@
 # PLATO · Palmetto
 
-**[7 saniyelik filmi izle](Palmetto-Alley-Oop.mp4) · [PLATO dosyasını indir](https://github.com/atakoylan125-sketch/PLATO/raw/refs/heads/main/Plato.html) · [Clay insan standardı](docs/CLAY.md)**
+**[Watch the seven-second edit](Palmetto-Alley-Oop.mp4) · [Download PLATO](https://github.com/atakoylan125-sketch/PLATO/raw/refs/heads/main/Plato.html) · [Clay 1 character standard](docs/CLAY.md)**
 
-![Mavi oyuncu pası yakaladıktan sonra tek elle smaç basarken sarı oyuncu bloğa çıkıyor](docs/Smac.png)
+![Blue catches the lob and dunks over a contest from Yellow](docs/Dunk.png)
 
-Mor oyun kurucu çapraz driplingle savunmayı geçer ve topu potaya doğru kaldırır. Mavi oyuncu soldan kat eder, topu havada yakalar ve sarı savunmacının üzerinden tek elle smaç basar.
+PLATO is a 3D rehearsal tool for filmmakers. Place the cast, move the camera and cut between angles while the same play unfolds on a single set clock.
 
-## Provayı aç
+In this scene, Purple beats the defender with a crossover and floats a lob toward the rim. Blue cuts in from the left, catches the ball in midair and finishes with a one-handed dunk.
 
-[Plato.html](Plato.html) dosyasını indirip WebGL 2 destekleyen bir tarayıcıda aç. Kod, yazı tipleri ve sahne dosyanın içinde. GitHub dosya görünümü 3B uygulamayı çalıştırmaz.
+## Try the scene
 
-**Boşluk** oynatır ve durdurur. **Kamera → Hücum anları → Smaç** ile setin 3,97. saniyesine git. Ardından kamera değiştir. Kurguda ağır çekim olduğu için film zaman kodu değişir, set saati aynı kalır.
+Download [Plato.html](Plato.html) and open it in a browser with WebGL 2 support. The file includes the code, fonts and set. GitHub displays the source, so open the downloaded copy to run the scene.
 
-| Tuş | Görüntü | Süre |
+Press **Space** to play or pause. Select **Camera → Play highlights → Dunk** to jump to 3.97 seconds on the set clock. Then switch angles. The edited shot slows down at the rim, so its timecode differs from the other views. The set clock keeps the action in sync.
+
+| Key | View | Duration |
 | --- | --- | --- |
-| 1 | Kurgu · 7 plan, çemberde ¼ hız | 7 sn |
-| 2 | Yandan takip | 5 sn |
-| 3 | Tüm saha | 5 sn |
-| 4 | Dip çizgi | 5 sn |
-| 5 | Çember üstü | 5 sn |
+| 1 | Edit · Seven shots with a quarter-speed finish | 7 s |
+| 2 | Track · Side tracking shot | 5 s |
+| 3 | Wide · Full court | 5 s |
+| 4 | Base · Baseline | 5 s |
+| 5 | Rim · Above the basket | 5 s |
 
-**Blocking** sekmesinde A, B veya C oyuncusunu seçip rota noktalarını sürükle. Kamera için WASD ile yürü, Q ve E ile yükselip alçal, fareyi sürükleyerek bakışı yönlendir. **K** kamera konumunu kaydeder. **Dışa aktar** ile kendi çekimini al. Repodaki sessiz MP4, 1280 × 720 çözünürlükte 30 kare/sn hızında 210 karedir.
+In **Blocking**, select A, B or C and drag the path points. In **Camera**, use WASD to move, Q and E to lower or raise the camera and the mouse to look around. Press **K** to save a camera keyframe. Choose **Export** to render the current shot. The silent preview contains 210 frames at 1280 × 720 and 30 fps.
 
-## Sahneyi geliştirme
+## Build and run
 
-| Dosya | Görevi |
-| --- | --- |
-| [clay-human.js](clay-human.js) | Tek renk, yüzsüz insan geometrisi, hareketten bağımsız |
-| [players.js](players.js) | Eklem çözümü, adım, topa uzanma ve el teması |
-| [attack.js](attack.js) | Oyuncu rotaları, topun uçuşu, sekmeler, set saati |
-| [views.js](views.js) | Planlar, kesmeler ve kamera anahtarları |
-| [blocking.js](blocking.js) | Ortak 3B sahne ve kuşbakışı rota editörü |
-| [test.mjs](test.mjs) | Zaman, temas, çember açıklığı ve clay standardı kontrolleri |
-
-Node.js ve npm kurulu bir ortamda çalıştır.
+Install Node.js, npm and Python 3, then run the following commands from the repository root.
 
 ```sh
 npm ci
@@ -42,12 +35,21 @@ npm run build
 python3 preview.py
 ```
 
-Önizleme [yerel PLATO adresinde](http://127.0.0.1:8794/basketbol/Plato.html) açılır. Sunucu sadece kendi bilgisayarından bağlantı kabul eder. Kaynak kodunu değiştirdikten sonra HTML'yi yeniden derle.
+Open [PLATO on localhost](http://127.0.0.1:8794/Plato.html). The preview server only accepts local connections. Rebuild the HTML after editing the source.
 
-## Doğrulamanın kapsamı
+| File | What it controls |
+| --- | --- |
+| [clay-human.js](clay-human.js) | Reusable faceless, single-color character geometry |
+| [players.js](players.js) | Joint poses, footwork, reach and hand contact |
+| [attack.js](attack.js) | Player paths, passes, rebounds and set time |
+| [views.js](views.js) | Camera paths, cuts and keyframes |
+| [blocking.js](blocking.js) | The shared 3D scene and overhead path editor |
+| [test.mjs](test.mjs) | Timing, contact, rim clearance and character checks |
 
-Test, varsayılan hücumun beş saniyesini birer milisaniye arayla 5.001 noktada örnekler. El ile top merkezlerinin uzaklığı, çember, zemin ve seçili vücut bölgeleri için yaklaşık geometrik sınırları ölçer. Kamera geçişi ve oyun saati birbirinden bağımsızdır.
+## What the tests cover
 
-Bu sürümde hücum önceden kurgulanmıştır. Oyuncunun rotasını veya zamanlamasını değiştirince topun elde olduğu bölümler oyuncuyu izler. Smaç hedefi, plan zamanları ve kameralar kendiliğinden yeniden hesaplanmaz. Büyük rota değişikliklerinde teması ve kadrajı tekrar kontrol et. Bu örnek senaryodan otomatik koreografi üretmez.
+The tests sample the default five-second play at 5,001 instants, one millisecond apart. They check hand-to-ball distances and approximate clearances around the floor, hoop and selected body parts.
 
-Bu klasör Palmetto basketbol sürümünü içerir. Diner, World Memory ve kişisel proje kayıtları ayrıdır. [Bağımlılık lisansları](LICENSES.txt)
+The play uses authored choreography. While a player holds the ball, it follows the player. Changing a path does not automatically replan the dunk target, camera paths or cuts. Check contact and framing after large changes. PLATO does not yet generate motion from a screenplay.
+
+This repository contains the Palmetto basketball project. Diner, World Memory and personal project saves are separate. See [third-party licenses](LICENSES.txt).

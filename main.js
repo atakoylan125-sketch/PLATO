@@ -14,15 +14,15 @@ import {town} from './set.js'
 const $=id=>document.getElementById(id),ico=k=>ICONS[k],clamp=T.MathUtils.clamp,rad=Math.PI/180, copy=structuredClone
 const canvas=$('v'),dialog=$('modal')
 let renderer
-try{renderer=new T.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true,alpha:false})}catch(e){dialog.innerHTML='<h2>WebGL 2 açılamadı</h2><p>Plato.html dosyasını donanım hızlandırması açık Google Chrome veya Safari ile aç.</p>';dialog.showModal();throw e}
+try{renderer=new T.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true,alpha:false})}catch(e){dialog.innerHTML='<h2>WebGL 2 unavailable</h2><p>Open Plato.html in Chrome or Safari with hardware acceleration enabled.</p>';dialog.showModal();throw e}
 const scene=new T.Scene,cam=new T.PerspectiveCamera(48,2,.04,840)
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap
 const set=town(scene),lensPass=createLens(renderer)
 const pose=(t,x,y,z,yaw,pitch,lens,roll=0)=>({t,x,y,z,yaw,pitch,lens,roll,focus:5.8,fstop:4})
 const beats=[...contacts,floor,floor+9.28/9.81,floor+9.28*1.66/9.81,floor+9.28*2.0956/9.81]
 const base={fps:24,duration:5,ratio:'16:9',hour:17.18,wet:14,shake:5,ease:'spline',power:1.18,sunEnd:18.4,endLight:false,actor:true,ball:true,props:true,rate:1,offset:0,exposure:0}
-const sample=()=>({name:'Palmetto   /   Saha 05',index:0,shots:[
-{...base,name:'Dip çizgiye doğru',keys:[
+const sample=()=>({name:'Palmetto   /   Court 05',index:0,shots:[
+{...base,name:'Toward the baseline',keys:[
 pose(0,2.7,1.07,3.88,-21,3.2,27),
 pose(.196,2.95,.74,.08,-21,5,24,-2),
 pose(.381,3.1,.62,-3.65,-23,7.4,25,-3),
@@ -31,8 +31,8 @@ pose(.593,4.16,1.79,-6.04,-35,3.6,18),
 pose(.677,4.48,1.65,-6.98,-38,2.8,19),
 pose(.804,4.78,1.49,-7.76,-46,0,22),
 pose(1,4.99,1.46,-8.48,-51,1.1,24)]},
-{...base,name:'Kenar çizgisi',keys:[pose(0,8.65,1.16,.48,-58,3,24),pose(.42,8.64,1.31,-4.4,-58,4.3,28),pose(.59,8.1,1.45,-6.25,-60,5.9,30),pose(1,8.1,1.25,-7.4,-64,3.4,31)]},
-{...base,name:'Çember üstü',shake:0,keys:[pose(0,-2.26,3.76,-12.7,168,-13,31),pose(.41,-2.56,3.63,-12.62,145,-23,24),pose(.56,-2.15,3.5,-12.53,133,-5,20),pose(.608,-2.09,3.52,-12.5,112,-4,18),pose(.673,-2.01,3.65,-12.51,91,-15,20),pose(.767,-2.34,3.2,-12.39,88,-42,19),pose(1,-2.79,3.15,-12.18,83,-29,21)]}
+{...base,name:'Sideline',keys:[pose(0,8.65,1.16,.48,-58,3,24),pose(.42,8.64,1.31,-4.4,-58,4.3,28),pose(.59,8.1,1.45,-6.25,-60,5.9,30),pose(1,8.1,1.25,-7.4,-64,3.4,31)]},
+{...base,name:'Above the rim',shake:0,keys:[pose(0,-2.26,3.76,-12.7,168,-13,31),pose(.41,-2.56,3.63,-12.62,145,-23,24),pose(.56,-2.15,3.5,-12.53,133,-5,20),pose(.608,-2.09,3.52,-12.5,112,-4,18),pose(.673,-2.01,3.65,-12.51,91,-15,20),pose(.767,-2.34,3.2,-12.39,88,-42,19),pose(1,-2.79,3.15,-12.18,83,-29,21)]}
 ]})
 const presets=sample
 // Bake a short symmetric smoothing pass only into the factory camera.
@@ -57,9 +57,10 @@ function steadyFlight(){
 const sourceImage=REFERENCE
 const hero=()=>({...pose(0,5.1,1.43,18.98,-24.666,4.796,31.166),focus:11,fstop:11})
 const looks=[{hour:17.2,wet:4,az:-43,weather:'clear',power:1.15},{hour:13,wet:0,az:-43,weather:'clear',power:1},{hour:21,wet:5,az:-43,weather:'clear',power:1},{hour:19.5,wet:97,az:-43,weather:'cloud',power:1}]
-const gameScene=new URLSearchParams(location.search).get('prova')==='klip7'
-const clipScene=gameScene||new URLSearchParams(location.search).get('prova')==='klip'
-const passing=new URLSearchParams(location.search).get('prova')==='pas'
+const sceneMode=new URLSearchParams(location.search).get('scene')
+const gameScene=sceneMode==='clip7'
+const clipScene=gameScene||sceneMode==='clip'
+const passing=sceneMode==='pass'
 const alley=!passing&&!clipScene, rehearsal=true
 function initial(){
  let p=presets()
@@ -73,15 +74,15 @@ function initial(){
  for(let f of [49,57,66])shotKey(f,0)
  for(let f of [67,72,80,86])shotKey(f,2)
  for(let f of [87,96,119])shotKey(f,1)
- p.shots.push({...base,name:'Hızlı kurgu',keys,ease:'linear',shake:4})
- p.shots.push({...base,name:'Smaç · Uçuş',flight:true,fps:48,shake:14,hour:16.65,wet:22,duration:12,keys:steadyFlight()})
- p.shots.push({...p.shots[4],name:'Smaç · Yan takip',side:true,shake:0,keys:sideline()})
- p.shots.push({...base,flight:true,establish:true,name:'Arka pota',fps:48,duration:12,actor:false,ball:false,shake:0,keys:[hero()]})
- p.shots.push({...p.shots[6],name:'Sahaya giriş',duration:8,fps:24,keys:[hero(),{...pose(.28,4.28,1.48,17.6,-21.5,3,28),focus:10,fstop:8},{...pose(.64,3.72,1.62,14,-16,1.7,25),focus:11,fstop:8},{...pose(1,3.2,1.69,10.4,-10.1,1.45,24),focus:13,fstop:8}]})
+ p.shots.push({...base,name:'Quick cut',keys,ease:'linear',shake:4})
+ p.shots.push({...base,name:'Dunk · Flight',flight:true,fps:48,shake:14,hour:16.65,wet:22,duration:12,keys:steadyFlight()})
+ p.shots.push({...p.shots[4],name:'Dunk · Side tracking',side:true,shake:0,keys:sideline()})
+ p.shots.push({...base,flight:true,establish:true,name:'Far basket',fps:48,duration:12,actor:false,ball:false,shake:0,keys:[hero()]})
+ p.shots.push({...p.shots[6],name:'Entering the court',duration:8,fps:24,keys:[hero(),{...pose(.28,4.28,1.48,17.6,-21.5,3,28),focus:10,fstop:8},{...pose(.64,3.72,1.62,14,-16,1.7,25),focus:11,fstop:8},{...pose(1,3.2,1.69,10.4,-10.1,1.45,24),focus:13,fstop:8}]})
  for(let s of p.shots)Object.assign(s,looks[0])
  p.link=true;p.index=6
  if(rehearsal){
- p.name='Palmetto  /  ABC Prova';p.index=1
+ p.name='Palmetto  /  ABC rehearsal';p.index=1
  p.blocking=trio()
  const [a,b,c]=p.blocking.tracks
  a.pts=[[.66,-.82],[-.55,-1.65],[.55,-6.02],[-1.28,-11.82]]
@@ -162,7 +163,8 @@ resize();draw()
 const pad=n=>String(n).padStart(2,'0'), frames=()=>shot().duration*shot().fps,frameNo=()=>Math.round(t*(frames()-1)),keyAt=()=>shot().keys.findIndex(q=>Math.round(q.t*(frames()-1))===frameNo())
 let undos=[],redos=[],toastTimer,keysDown=new Set,drag=null,railDrag=null,lastEdit='',editTime=0
 const snapshot=()=>JSON.stringify({proj,t,P,changed})
-const slot=alley?'Plato-Palmetto-AlleyOop-v1':gameScene?'Plato-Palmetto-Solist7-v2':clipScene?'Plato-Palmetto-Klip-v1':passing?'Plato-Palmetto-Pas-v2':rehearsal?'Plato-Palmetto-ABC-prova-v1':'Plato-Palmetto-v3'
+// English presets use a separate slot so older local rehearsals remain untouched.
+const slot='Plato-Palmetto-en-v1-'+(alley?'alley-oop':gameScene?'clip7':clipScene?'clip':'pass')
 function save(){
  if(asset)return
  try{localStorage.setItem(slot,snapshot())}catch{}
@@ -174,7 +176,7 @@ function history(kind=''){
 }
 function histUI(){$('undo').disabled=!undos.length;$('redo').disabled=!redos.length}
 function restore(data){
- let obj=JSON.parse(data);if(!obj?.proj)throw Error('Kayıt yok')
+ let obj=JSON.parse(data);if(!obj?.proj)throw Error('No saved project')
  validate(obj.proj)
  stop();({proj,t,P,changed}=obj);lastEdit='';sync();save()
 }
@@ -185,7 +187,7 @@ function undo(rev=false){
 function toast(text){$('toast').textContent=text;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,3100)}
 const act=(id,f)=>$(id).onclick=f
 function modal(name,body,sticky=false){
- dialog.innerHTML='<div class="row"><h2>'+name+'</h2><span class="fill"></span>'+(sticky?'':'<button class="ico" id="close" aria-label="Kapat">'+ico('x')+'</button>')+'</div>'+body
+ dialog.innerHTML='<div class="row"><h2>'+name+'</h2><span class="fill"></span>'+(sticky?'':'<button class="ico" id="close" aria-label="Close">'+ico('x')+'</button>')+'</div>'+body
  if(!sticky)act('close',()=>{if(!exporting)dialog.close()})
  if(!dialog.open){stop();keysDown.clear();dialog.showModal()}
 }
@@ -194,18 +196,18 @@ const escapeText=x=>{let p=document.createElement('span');p.textContent=x;return
 function makeCtrl(id,name,min,max,step){
  $(id+'Ctrl').innerHTML='<div><label for="'+id+'">'+name+'</label><span class="value" id="v'+id+'"></span></div><input type="range" id="'+id+'" min="'+min+'" max="'+max+'" step="'+step+'">'
 }
-makeCtrl('pitch','Dikey bakış',-89,89,.1)
-makeCtrl('focus','Netlik mesafesi',.35,60,.05)
-makeCtrl('fstop','Diyafram',1.2,22,.1)
-makeCtrl('power','Güneş gücü',0,2,.01)
-makeCtrl('sunEnd','Bitiş saati',0,23.95,.05)
-makeCtrl('offset','Aksiyon başlangıcı',0,5,.01)
-makeCtrl('height','Kamera yüksekliği',.15,12,.01)
-makeCtrl('roll','Ufuk eğimi',-540,540,.1)
-makeCtrl('az','Güneş yönü',-180,180,1)
-makeCtrl('hour','Saat',0,23.95,.05)
-makeCtrl('wet','Zemin ıslaklığı',0,100,1)
-makeCtrl('shake','El kamerası',0,100,1)
+makeCtrl('pitch','Tilt',-89,89,.1)
+makeCtrl('focus','Focus distance',.35,60,.05)
+makeCtrl('fstop','Aperture',1.2,22,.1)
+makeCtrl('power','Sun intensity',0,2,.01)
+makeCtrl('sunEnd','End time',0,23.95,.05)
+makeCtrl('offset','Action start',0,5,.01)
+makeCtrl('height','Camera height',.15,12,.01)
+makeCtrl('roll','Roll',-540,540,.1)
+makeCtrl('az','Sun azimuth',-180,180,1)
+makeCtrl('hour','Time of day',0,23.95,.05)
+makeCtrl('wet','Surface wetness',0,100,1)
+makeCtrl('shake','Handheld',0,100,1)
 function ctrl(id,n,txt){
  let o=$(id);o.value=n;o.style.setProperty('--amt',clamp((n-o.min)/(o.max-o.min)*100,0,100)+'%')
  $('v'+(id==='lens'?'Lens':id)).textContent=txt
@@ -215,15 +217,15 @@ function choices(id,array,fn){
 }
 function hl(id,n){for(let o of $(id).children)o.classList.toggle('on',+o.dataset.val===n)}
 choices('lenses',[18,24,35,50,85,100].map(n=>[n,n]),n=>move('lens',n))
-choices('tilts',[[-18,'Üst açı'],[0,'Düz'],[18,'Alt açı']],n=>move('pitch',n))
-choices('speeds',[[0,'Dondur'],[.5,'½×'],[1,'1×'],[1.5,'1½×'],[2,'2×']],n=>option('rate',n))
-choices('hours',[[6.25,'Şafak'],[13,'Gündüz'],[18.55,'Akşam'],[21,'Gece']],n=>option('hour',n))
+choices('tilts',[[-18,'High angle'],[0,'Level'],[18,'Low angle']],n=>move('pitch',n))
+choices('speeds',[[0,'Freeze'],[.5,'½×'],[1,'1×'],[1.5,'1½×'],[2,'2×']],n=>option('rate',n))
+choices('hours',[[6.25,'Dawn'],[13,'Day'],[18.55,'Dusk'],[21,'Night']],n=>option('hour',n))
 function meter(){
  let f=frameNo(),s=shot(),time='00:'+pad(Math.floor(f/s.fps/60))+':'+pad(Math.floor(f/s.fps)%60)+':'+pad(f%s.fps)
  $('clock').textContent=$('tc').textContent=time;$('head').style.left=(100*t)+'%'
  $('info').textContent=Math.round(P.lens)+' mm   /   '+s.ratio+'   /   '+s.fps+' FPS'
- $('live').textContent=playing?'OYNATILIYOR':changed?'ÖNİZLEME · K İLE KAYDET':'KAMERA  '+pad(proj.index+1)
- $('keyText').textContent=keyAt()<0?'Anahtar ekle':'Güncelle'
+ $('live').textContent=playing?'PLAYING':changed?'PREVIEW · K TO SAVE':'CAMERA  '+pad(proj.index+1)
+ $('keyText').textContent=keyAt()<0?'Add keyframe':'Update'
  $('del').disabled=keyAt()<0||s.keys.length<2
  $('prev').disabled=t<=s.keys[0].t;$('next').disabled=t>=s.keys.at(-1).t
  $('key').classList.toggle('on',changed)
@@ -233,11 +235,11 @@ function meter(){
  ctrl('focus',P.focus,P.focus.toFixed(2)+' m');ctrl('fstop',P.fstop,'f/'+P.fstop.toFixed(1))
  let actTime=setSecond().toFixed(2)+' s'
  if(isAttack()){
-  $('live').textContent=changed?'ÖNİZLEME · K İLE KAYDET':beat(setSecond()).toLocaleUpperCase('tr')
+  $('live').textContent=changed?'PREVIEW · K TO SAVE':beat(setSecond()).toUpperCase()
   for(const b of $('rallyBeats').children)b.classList.toggle('on',b.dataset.label===beat(setSecond()))
  }
  $('blockClock').textContent=actTime
- $('blockBadge').textContent=isAttack()?beat(setSecond()):clipActive()?'Solist · 1×':activeBlock()?.play==='pass'?actionBeat(setSecond()):'A · B · C'
+ $('blockBadge').textContent=isAttack()?beat(setSecond()):clipActive()?'Soloist · 1×':activeBlock()?.play==='pass'?actionBeat(setSecond()):'A · B · C'
  $('setClock').textContent=asset?s.ratio:'SET  '+actTime;$('elapsed').textContent=actTime
  ctrl('height',P.y,P.y.toFixed(2)+' m');ctrl('roll',P.roll,P.roll.toFixed(1)+'°')
  dirty=true
@@ -246,7 +248,7 @@ function marks(){
  let s=shot(),N=s.duration<=12?s.duration:(s.duration<=30?Math.floor(s.duration/3):Math.floor(s.duration/5)),html=''
  for(let i=0;i<=N;i++)html+='<div class="tick" style="left:'+i/N*100+'%">'+(s.duration*i/N).toFixed(s.duration%N?1:0)+'s</div>'
  if(mapping)html+=editor.bands()
- else s.keys.forEach((p,i)=>html+='<span class="key" title="Anahtar '+(i+1)+' · '+(p.t*s.duration).toFixed(2)+' sn" style="left:'+p.t*100+'%" data-i="'+i+'"></span>')
+ else s.keys.forEach((p,i)=>html+='<span class="key" title="Keyframe '+(i+1)+' · '+(p.t*s.duration).toFixed(2)+' s" style="left:'+p.t*100+'%" data-i="'+i+'"></span>')
  if(isAttack()&&s.rate>0&&!mapping)for(const [sec,label] of cues){
   const pos=progress(sec);if(pos>0&&pos<1)html+='<i title="'+label+'" class="beat" style="left:'+pos*100+'%"></i>'
  }
@@ -260,7 +262,7 @@ function compare(on){
  $('photo').src=proj.reference||sourceImage
  $('photo').hidden=$('divide').hidden=$('wipe').hidden=!on
  $('match').classList.toggle('on',on)
- $('match').lastChild.textContent=on?' Kapat':' Kıyasla'
+ $('match').lastChild.textContent=on?' Close':' Compare'
 }
 $('slide').oninput=e=>{
  let pos=+e.target.value
@@ -282,10 +284,10 @@ function sync(){
  document.body.classList.toggle('musicVideo',clipActive())
  $('rally').hidden=!isAttack()
  $('rallyBeats').replaceChildren()
- if(isAttack())for(const [time,label] of [[.927,'Çapraz dripling'],[1.52,'Çalım'],[2.85,'Havadan pas'],[3.72,'Havada yakalama'],[3.89,'Blok girişimi'],[3.97,'Smaç']]){
+ if(isAttack())for(const [time,label] of [[.927,'Crossover'],[1.52,'Drive past'],[2.85,'Lob pass'],[3.72,'Midair catch'],[3.89,'Block attempt'],[3.97,'Dunk']]){
   let b=document.createElement('button');b.dataset.label=label;b.textContent=label
   let at=progress(time)
-  b.title='Set · '+time.toFixed(2)+' sn'
+  b.title='Set · '+time.toFixed(2)+' s'
   b.disabled=!s.rate||at<0||at>1;b.onclick=()=>go(at)
   $('rallyBeats').append(b)
  }
@@ -309,7 +311,7 @@ function sync(){
  ctrl('az',s.az??-43,(s.az??-43)+'°')
  looks.forEach((o,i)=>$('look'+i).classList.toggle('on',!s.endLight&&Object.keys(o).every(k=>s[k]===o[k])))
  weather.forEach((q,i)=>$('w'+i).classList.toggle('on',q===(s.weather||'clear')))
- for(let j=0;j<8;j++){let o=$('a'+(j+1));o.classList.toggle('on',proj.index===j);o.hidden=!proj.shots[j];o.textContent=proj.shots[j]?.short||(clipActive()?['Dolly','Sabit','Geniş'][j]:pad(j+1));o.title=proj.shots[j]?.name||''}
+ for(let j=0;j<8;j++){let o=$('a'+(j+1));o.classList.toggle('on',proj.index===j);o.hidden=!proj.shots[j];o.textContent=proj.shots[j]?.short||(clipActive()?['Dolly','Static','Wide'][j]:pad(j+1));o.title=proj.shots[j]?.name||''}
  for(let id of ['actor','ball','props','endLight'])$(id).checked=!!s[id]
  ctrl('power',s.power,'%'+Math.round(s.power*100))
  ctrl('offset',s.offset,s.offset.toFixed(2)+' s');hl('speeds',s.rate)
@@ -320,7 +322,7 @@ function sync(){
  $('events').replaceChildren()
  for(let [i,sec] of (s.flight?shots:[...contacts,2.46,3.32,floor]).entries()){
  let b=document.createElement('button'),at=(sec-s.offset)/s.rate/(s.duration-1/s.fps)
- b.innerHTML=(s.flight?[s.side?'Hazırlık':'Dolly zoom',s.side?'İlk vuruş':'Yere dalış','Savunma','Kalkış','Smaç','İlk sekme']:['İlk vuruş','İkinci vuruş','Üçüncü vuruş','Top elden çıkar','Çember','İlk sekme'])[i]+'<span>'+sec.toFixed(2)+' s</span>'
+ b.innerHTML=(s.flight?[s.side?'Setup':'Dolly zoom',s.side?'First dribble':'Low dive','Defense','Takeoff','Dunk','First bounce']:['First dribble','Second dribble','Third dribble','Release','Rim','First bounce'])[i]+'<span>'+sec.toFixed(2)+' s</span>'
  b.disabled=!!asset||!s.rate||at<0||at>1;b.onclick=()=>go(at);$('events').append(b)
  }
  let mins=Math.round(s.hour*60)
@@ -343,7 +345,7 @@ function option(k,n){
  if(k==='ease'&&!changed)seek(t)
  if(k==='duration'||k==='fps'){
  let a=shot().keys
- if(a.some((q,i)=>i&&Math.round(q.t*(frames()-1))<=Math.round(a[i-1].t*(frames()-1)))){undo();toast('Bu sürede iki anahtar aynı kareye düşüyor.');return}
+ if(a.some((q,i)=>i&&Math.round(q.t*(frames()-1))<=Math.round(a[i-1].t*(frames()-1)))){undo();toast('Two keyframes would overlap at this duration.');return}
  }
  sync();save()
 }
@@ -360,7 +362,7 @@ function page(name){
  for(let tab of ['cam','set','block']){$(tab+'Tab').classList.toggle('on',name===tab);$(tab+'Page').hidden=tab!==name}
  document.body.classList.toggle('mapping',mapping)
  $('board').hidden=$('blockHints').hidden=$('blockBadge').hidden=!mapping
- $('laneTitle').textContent=mapping?'Rotalar':'Kamera'
+ $('laneTitle').textContent=mapping?'Paths':'Camera'
  let target=$(mapping?'monitor':'stage')
  if($('frame').parentNode!==target)target.append($('frame'))
  document.querySelector('aside').scrollTop=0
@@ -414,14 +416,14 @@ act('showCamera',()=>page('cam'))
 act('monitor',()=>{if(mapping)page('cam')})
 act('backToCast',()=>{
  stop();commit();history();proj.blocking.enabled=false;page('set');sync();save()
- toast('Hazır sahne açık. Rotalarını Blocking sekmesinden geri çağırabilirsin.')
+ toast('Preset loaded. Open Blocking to restore your paths.')
 })
 act('widePreview',()=>{
  let i=proj.shots.findIndex(s=>s.probe)
  if(i<0){
  stop();commit();history()
  let s=copy(shot())
- Object.assign(s,{probe:true,name:'Blocking · Geniş',flight:false,side:false,establish:false,ratio:'16:9',offset:0,rate:1,shake:0,keys:[{...pose(0,17.6,12,0,-90,-35,16),focus:21,fstop:11}]})
+ Object.assign(s,{probe:true,name:'Blocking · Wide',flight:false,side:false,establish:false,ratio:'16:9',offset:0,rate:1,shake:0,keys:[{...pose(0,17.6,12,0,-90,-35,16),focus:21,fstop:11}]})
  proj.shots.push(s);i=proj.shots.length-1
  }
  switchView(i)
@@ -438,7 +440,7 @@ function switchView(i){
 for(let id of ['withActor','empty'])act(id,()=>{stop();history();if(activeBlock())proj.blocking.enabled=false;shot().actor=shot().ball=id==='withActor';sync();save()})
 for(let id of ['lens','height','roll','az','hour','shake','wet','power','sunEnd','pitch','offset','fstop','focus'])$(id).oninput=e=>['lens','height','roll','pitch','focus','fstop'].includes(id)?move(id==='height'?'y':id,+e.target.value):option(id,+e.target.value)
 for(let id of ['ratio','ease','duration','fps'])$(id).onchange=e=>option(id,id==='duration'?clamp(Math.round(+e.target.value)||1,1,60):id==='fps'?parseInt(e.target.value):e.target.value)
-act('key',()=>{stop();history();let i=keyAt();record();toast(i<0?'Kamera anahtarı eklendi':'Kamera anahtarı güncellendi')})
+act('key',()=>{stop();history();let i=keyAt();record();toast(i<0?'Camera keyframe added':'Camera keyframe updated')})
 act('del',()=>{stop();let i=keyAt();if(i>=0&&shot().keys.length>1){history();shot().keys.splice(i,1);marks();seek(t);save()}})
 act('prev',()=>{commit();go(shot().keys.filter(x=>x.t<t).at(-1)?.t??0)})
 act('next',()=>{commit();go(shot().keys.find(x=>x.t>t)?.t??1)})
@@ -538,47 +540,47 @@ function update(now){
 function switchTo(i){dialog.close();proj.index=i;seek(0);sync();save()}
 function create(duplicate){
  stop();commit();history()
- let s=copy(shot());s.name=duplicate?s.name+' · Kopya':'Plan '+pad(proj.shots.length+1)
+ let s=copy(shot());s.name=duplicate?s.name+' · Copy':'Shot '+pad(proj.shots.length+1)
  delete s.probe;delete s.short
  if(!duplicate)s.keys=[{...P,t:0}]
  proj.shots.push(s);switchTo(proj.shots.length-1)
- if(!duplicate)toast('Sabit plan hazır. İleri sar, kamerayı taşı ve K ile kaydet.')
+ if(!duplicate)toast('Static shot ready. Move forward in time, reposition the camera and press K.')
 }
 act('new',()=>create(false))
 act('shots',()=>{
  commit()
- modal('Planlar','<div class="list" id="all"></div><div class="row"><input class="fill" maxlength="42" id="name" aria-label="Plan adı" type="text">'+btn('rename','check','Adlandır')+'</div><p></p><div class="row">'+btn('create','plus','Yeni plan','primary')+btn('dup','copy','Çoğalt')+btn('remove','trash-2','Sil')+'</div>')
+ modal('Shots','<div class="list" id="all"></div><div class="row"><input class="fill" maxlength="42" id="name" aria-label="Shot name" type="text">'+btn('rename','check','Rename')+'</div><p></p><div class="row">'+btn('create','plus','New shot','primary')+btn('dup','copy','Duplicate')+btn('remove','trash-2','Delete')+'</div>')
  proj.shots.forEach((s,i)=>{
  let b=document.createElement('button');b.className=i===proj.index?'on':'soft'
- b.innerHTML=ico(i===proj.index?'check':'film')+pad(i+1)+' / '+escapeText(s.name)+'<span class="fill"></span><small>'+s.duration+' sn</small>'
+ b.innerHTML=ico(i===proj.index?'check':'film')+pad(i+1)+' / '+escapeText(s.name)+'<span class="fill"></span><small>'+s.duration+' s</small>'
  b.onclick=()=>switchTo(i);$('all').append(b)
  })
  $('name').value=shot().name
  act('rename',()=>{history();shot().name=$('name').value.trim()||shot().name;sync();dialog.close();save()})
  $('name').onkeydown=e=>{if(e.key==='Enter')$('rename').click()}
  act('dup',()=>create(true));act('create',()=>create(false));$('remove').disabled=proj.shots.length===1
- act('remove',()=>{history();proj.shots.splice(proj.index,1);switchTo(Math.max(0,proj.index-1));toast('Plan silindi · ⌘Z ile geri al')})
+ act('remove',()=>{history();proj.shots.splice(proj.index,1);switchTo(Math.max(0,proj.index-1));toast('Shot deleted · Press ⌘Z to undo')})
 })
 function download(blob,name){
  let u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),90000)
 }
-const filename=()=>('Plato-'+pad(proj.index+1)+'-'+shot().name.replace(/[^a-z0-9ğüşöçıİĞÜŞÖÇ_-]/gi,'-'))
+const filename=()=>('Plato-'+pad(proj.index+1)+'-'+shot().name.replace(/[^\p{L}\p{N}_-]/gu,'-'))
 function downloadProject(){
  commit();download(new Blob([JSON.stringify({version:1,asset:asset?proj.name:null,project:proj},null,2)],{type:'application/json'}),'Plato-'+proj.name+'.json');dialog.close()
 }
 function validate(p){
  checkBlocking(p?.blocking)
- if(p?.reference&&!/^data:image\/jpeg;base64,/.test(p.reference))throw Error('Referans biçimi geçersiz')
- if(!p||!Number.isInteger(p.index)||typeof p.name!=='string'||!Array.isArray(p.shots)||!p.shots[p.index])throw Error('Geçersiz proje')
+ if(p?.reference&&!/^data:image\/jpeg;base64,/.test(p.reference))throw Error('Invalid reference image format')
+ if(!p||!Number.isInteger(p.index)||typeof p.name!=='string'||!Array.isArray(p.shots)||!p.shots[p.index])throw Error('Invalid project')
  for(let s of p.shots){
  // Discard obsolete mixer settings from older project files and browser snapshots.
  delete s.sound;delete s.vol;delete s.sea
  for(let k of Object.keys(base))s[k]??=base[k]
- if(![s.rate,s.power,s.offset,s.sunEnd].every(Number.isFinite)||s.rate<0||s.rate>2||s.offset<0||s.offset>5)throw Error('Geçersiz set ayarı')
- if(typeof s.name!=='string'||!s.keys?.length||![24,25,30,48].includes(s.fps)||!Number.isInteger(s.duration)||s.duration<1||s.duration>60||!['spline','linear','soft'].includes(s.ease)||![...$('ratio').options].some(o=>o.value===s.ratio)||![s.hour,s.shake,s.wet].every(Number.isFinite))throw Error('Geçersiz plan')
+ if(![s.rate,s.power,s.offset,s.sunEnd].every(Number.isFinite)||s.rate<0||s.rate>2||s.offset<0||s.offset>5)throw Error('Invalid set settings')
+ if(typeof s.name!=='string'||!s.keys?.length||![24,25,30,48].includes(s.fps)||!Number.isInteger(s.duration)||s.duration<1||s.duration>60||!['spline','linear','soft'].includes(s.ease)||![...$('ratio').options].some(o=>o.value===s.ratio)||![s.hour,s.shake,s.wet].every(Number.isFinite))throw Error('Invalid shot')
  let prev=-1
  for(let q of s.keys){q.focus??=5.8;q.fstop??=4;
- if(!['t','x','y','z','yaw','pitch','roll','lens','focus','fstop'].every(k=>Number.isFinite(q[k]))||q.t<=prev||q.t<0||q.t>1||q.lens<14||q.lens>135)throw Error('Geçersiz anahtar')
+ if(!['t','x','y','z','yaw','pitch','roll','lens','focus','fstop'].every(k=>Number.isFinite(q[k]))||q.t<=prev||q.t<0||q.t>1||q.lens<14||q.lens>135)throw Error('Invalid keyframe')
  prev=q.t
  }
  }
@@ -596,36 +598,36 @@ async function openFile(glb){
  try{
  if(!glb){
  let data=JSON.parse(await file.text()),p=validate(data.project)
- if(data.asset&&(!asset||data.asset!==proj.name))throw Error('Önce '+data.asset+' dosyasını aç.')
+ if(data.asset&&(!asset||data.asset!==proj.name))throw Error('Open '+data.asset+' first.')
  if(!data.asset)detach()
  load(p);return
  }
  let mgr=new T.LoadingManager()
- mgr.setURLModifier(url=>{if(!/^(blob:|data:)/.test(url))throw Error('Haricî dosyaları GLB içine göm.');return url})
+ mgr.setURLModifier(url=>{if(!/^(blob:|data:)/.test(url))throw Error('Embed all external files in the GLB.');return url})
  let obj=(await new GLTFLoader(mgr).parseAsync(await file.arrayBuffer(),'' )).scene
  let bounds=new T.Box3().setFromObject(obj),center=bounds.getCenter(new T.Vector3),size=bounds.getSize(new T.Vector3)
- if(!size.length())throw Error('Modelde görüntülenecek geometri yok.')
+ if(!size.length())throw Error('The model has no geometry to display.')
  let group=new T.Group();group.add(obj);group.scale.setScalar(9/Math.max(size.x,size.y,size.z))
  obj.position.sub(center);obj.position.y+=size.y*.5
  let height=size.y*group.scale.x*.5
  commit();save();detach();asset=group;set.globe.visible=false;scene.add(asset)
  restorePoint=pose(0,0,height+1.3,12,0,-6,31)
- let s=sample().shots[0];s.name='Genel plan';s.hour=12;s.shake=0;s.keys=[copy(restorePoint)]
- load({name:file.name,index:0,shots:[s]});toast('GLB açıldı · Planlarını proje menüsünden JSON olarak kaydet.')
- }catch(err){dialog.close();toast('Açılamadı · '+err.message)}
+ let s=sample().shots[0];s.name='Wide shot';s.hour=12;s.shake=0;s.keys=[copy(restorePoint)]
+ load({name:file.name,index:0,shots:[s]});toast('GLB loaded. Save your shots as JSON from the project menu.')
+ }catch(err){dialog.close();toast('Could not open file · '+err.message)}
  }
  picker.click()
 }
 act('project',()=>{
- modal('Set ve proje','<p>'+escapeText(proj.name)+' · '+proj.shots.length+' plan</p><div class="list">'+btn('saveProj','download','Projeyi kaydet (.json)')+btn('readProj','folder-open','Proje aç (.json)')+btn('glb','box','Kendi setini aç (.glb)')+(asset?btn('back','arrow-left','Palmetto’ya dön'):btn('reset','file-plus','Örnek planları geri yükle'))+'</div><p>'+(asset?'GLB planlarını çıkmadan önce kaydet. Yeniden açarken önce aynı GLB dosyasını, sonra proje JSON’unu seç.':'Palmetto bu tarayıcıda otomatik kaydedilir. Kalıcı bir kopya için projeyi kaydet. Proje açıldığında mevcut planların yerini alır.')+'</p><p>GLB için dokuları gömülü, sıkıştırılmamış tek dosya kullan. Önizlemede en uzun kenar 9 metreye ölçeklenir.</p>')
+ modal('Set and project','<p>'+escapeText(proj.name)+' · '+proj.shots.length+(proj.shots.length===1?' shot':' shots')+'</p><div class="list">'+btn('saveProj','download','Save project (.json)')+btn('readProj','folder-open','Open project (.json)')+btn('glb','box','Open custom set (.glb)')+(asset?btn('back','arrow-left','Back to Palmetto'):btn('reset','file-plus','Restore sample shots'))+'</div><p>'+(asset?'Save your shots before leaving. To reopen them, load the same GLB file first, then the project JSON.':'Palmetto autosaves in this browser. Save the project to keep a separate copy. Opening another project replaces the current shots.')+'</p><p>Use one uncompressed GLB with embedded textures. The preview scales its longest side to 9 meters.</p>')
  act('saveProj',downloadProject);act('readProj',()=>openFile(false));act('glb',()=>openFile(true))
  if(asset)act('back',()=>{detach();try{restore(localStorage.getItem(slot)||'{}');undos=[];redos=[];histUI();dialog.close()}catch{load(initial())}})
- else act('reset',()=>{history();proj=initial();switchTo(proj.index);toast('Örnekler yüklendi · ⌘Z ile geri al')})
+ else act('reset',()=>{history();proj=initial();switchTo(proj.index);toast('Sample shots restored · Press ⌘Z to undo')})
 })
-const defaultDesign={location:'Palmetto. Solmuş beton saha, tel örgü, palmiyeler ve müstakil evler. İki krem panya ve pas kırmızısı çerçeve.',character:'04 numara. Ana oyuncu ve iki savunmacı. Kırık beyaz forma, lacivert şort.',props:'Turuncu top, iki pota, bank, çanta, havlu ve şişe.',beat:'Arka potadan geniş plan. 5 ve 6 numaralı planlarda hücum ve smaç.'}
+const defaultDesign={location:'Palmetto. A faded concrete court, chain-link fence, palm trees and detached houses. Two cream backboards with rust-red trim.',character:'Player 04 wears an off-white jersey and navy shorts. Two defenders guard the basket.',props:'Orange basketball, two hoops, bench, bag, towel and bottle.',beat:'Wide shot from the far hoop. Shots 5 and 6 follow the drive and dunk.'}
 act('design',()=>{
  let d=proj.design||defaultDesign
- modal('Sahne tasarımı','<p>Çekim öncesi notlarını ve geniş açı referansını projeye ekle. Geometriyi değiştirmek için Set ve proje menüsünden GLB aç.</p><div class="list">'+Object.entries({location:'Mekân',character:'Karakter',props:'Aksesuarlar',beat:'Aksiyon'}).map(([k,title])=>'<label>'+title+'<textarea rows="2" id="d'+k+'"></textarea></label>').join('')+'<img class="ref" id="ref" hidden><input id="pick" type="file" accept="image/jpeg,image/png,image/webp" hidden></div><div class="row">'+btn('addPic','image','Referans ekle')+btn('clearPic','x','Kaldır')+'<span class="fill"></span>'+btn('designSave','check','Kaydet','primary')+'</div>')
+ modal('Scene design','<p>Add production notes and a wide reference image. To change the geometry, open a GLB from the project menu.</p><div class="list">'+Object.entries({location:'Location',character:'Cast',props:'Props',beat:'Action'}).map(([k,title])=>'<label>'+title+'<textarea rows="2" id="d'+k+'"></textarea></label>').join('')+'<img class="ref" id="ref" hidden><input id="pick" type="file" accept="image/jpeg,image/png,image/webp" hidden></div><div class="row">'+btn('addPic','image','Add reference')+btn('clearPic','x','Remove')+'<span class="fill"></span>'+btn('designSave','check','Save','primary')+'</div>')
  Object.keys(defaultDesign).forEach(k=>$('d'+k).value=d[k]||'')
  let image=proj.reference??sourceImage
  function showRef(){$('ref').hidden=!image;$('clearPic').hidden=!image;if(image)$('ref').src=image}
@@ -638,7 +640,12 @@ act('design',()=>{
  }
  act('designSave',()=>{history();proj.design=Object.fromEntries(Object.keys(defaultDesign).map(k=>[k,$('d'+k).value]));if(image===sourceImage)delete proj.reference;else proj.reference=image;dialog.close();save()})
 })
-act('help',()=>modal('İlk hareketini çek','<p><b>Blocking</b> sekmesinde A, B ve C’yi sürükleyerek yerleştir. Rota çiz ile sahaya tıkla veya basılı tutup çiz. Her oyuncunun başlangıç ve bitişini set saatine göre ayarla. Boşluk ile oynat, Büyüt ile kameraya geç. Hazır sahneye dön komutu rotalarını korur.</p><p><b>1 · Kadrajı bul.</b> Sürükleyerek bak, sağ tuşla sürükleyerek kaydır. WASD ile yürü, Q / E ile alçal veya yüksel. Shift ile hızlan. Tekerlek lensi değiştirir.</p><p><b>2 · Rotayı kur.</b> + ile sabit bir plan aç. Zaman çizelgesinde başka bir an seç, kamerayı taşı ve K tuşuna bas. Elmasları sürükleyerek zamanı değiştir. İleri sardığında veya oynattığında bekleyen değişiklik kaydedilir.</p><p><b>3 · İzle.</b> Boşluk oynatır. Alley-oop sahnesinde 1 kurguyu, 2 yan takibi, 3 geniş açıyı, 4 dip çizgiyi ve 5 çember kamerasını açar. Kurgu, smaç anında çeyrek hıza iner. Kameralar arasında set anı korunur. ← ve → birer kare ilerler. F büyük vizör, G kılavuz, H bilgi, ⌘Z geri alır.</p><p><b>4 · Kaydet.</b> Kare al temiz PNG verir. Dışa aktar aktif planı video olarak kaydeder. Set adına tıklayarak proje dosyalarını yönetebilirsin.</p>'))
+act('help',()=>modal('Rehearse your first shot',`
+ <p><b>Block the action.</b> In Blocking, drag A, B or C to place a player. Select Draw path and click or drag across the court. Set start and end times on the set clock. Expand returns to the camera. Back to preset keeps your paths.</p>
+ <p><b>Frame the shot.</b> Drag to look around, right-drag to pan and scroll to zoom. Use WASD to move, Q and E to move down and up, and Shift to move faster.</p>
+ <p><b>Move the camera.</b> Select + for a static shot. Move along the timeline, reposition the camera and press K to save a keyframe. Drag a diamond to retime it. Playing or scrubbing also saves pending camera changes.</p>
+ <p><b>Review the play.</b> Space plays or pauses. In Alley-oop, press 1 for the edit, 2 for tracking, 3 for the full court, 4 for the baseline and 5 for the rim. The edit slows to quarter speed at the dunk. Switching views keeps the same set time. Step through frames with ← and →. F expands the viewfinder, G toggles guides, H toggles the overlay and ⌘Z undoes the last edit.</p>
+ <p><b>Save your work.</b> Save frame captures a clean PNG. Export renders the current shot. Select the set name to manage project files.</p>`))
 function cameraData(){
  let s=shot()
  return {...(activeBlock()?{blocking:activeBlock()}:{}),fps:s.fps,ratio:s.ratio,hour:s.hour,azimuth:s.az,wet:s.wet,weather:s.weather,shake:s.shake,setStart:s.offset,setSpeed:s.rate,lightEnd:s.endLight?s.sunEnd:s.hour,axis:'Y up, camera forward -Z, YXZ Euler rotations = (-yaw, pitch, -roll) in degrees. t normalized. Handheld offset included.',sensorLongEdgeMM:36,samples:Array.from({length:frames()},(_,i)=>{let a=i/(frames()-1);return {...cameraPose(sampleAt(a),a),frame:i,seconds:i/s.fps,story:setSecond(s,a)}})}
@@ -646,7 +653,7 @@ function cameraData(){
 async function pack(video,width,height){
  exporting=true
  let button=$('pack')
- button.disabled=true;button.textContent='Kareler hazırlanıyor…'
+ button.disabled=true;button.textContent='Preparing frames…'
  try{
  let data=cameraData(),s=shot()
  renderer.setSize(width,height,false)
@@ -656,7 +663,7 @@ async function pack(video,width,height){
  files[n+'.png']=new Uint8Array(await (await frameBlob()).arrayBuffer())
  }
  let m=data.samples,first=m[0],last=m.at(-1)
- let desc=(s.edit||s.name==='Hızlı kurgu'?'Edited basketball sequence, ':'Single continuous ')+s.duration+'-second shot, '+s.ratio+', '+s.fps+' fps. Use motion.mp4 as a camera and spatial reference. Follow the same pace, parallax and occlusions. Preserve the set layout, light direction and screen positions. Match the opening and closing compositions. Lens at start '+first.lens.toFixed(1)+' mm, at end '+last.lens.toFixed(1)+' mm. '+(s.name==='Hızlı kurgu'?'Match all edits in the reference video. ':'No cuts. ')
+ let desc=(s.edit||s.name==='Quick cut'?'Edited basketball sequence, ':'Single continuous ')+s.duration+'-second shot, '+s.ratio+', '+s.fps+' fps. Use motion.mp4 as a camera and spatial reference. Follow the same pace, parallax and occlusions. Preserve the set layout, light direction and screen positions. Match the opening and closing compositions. Lens at start '+first.lens.toFixed(1)+' mm, at end '+last.lens.toFixed(1)+' mm. '+(s.edit||s.name==='Quick cut'?'Match all edits in the reference video. ':'No cuts. ')
  if(isAttack())desc+='Purple crosses over, accelerates past gold and lofts an alley-oop. Blue cuts in from the left, leaps, catches the lob in the air, and dunks over a late contest. Preserve the ball, pace, net movement and screen positions. '
  else if(activeBlock()?.game)desc+='A soloist without a microphone performs at normal speed in a chest shot, aligned with the hoop. Seven figures in accelerated motion behind the performer, two crossing and five playing basketball. Preserve the exact timing, blocking and slow camera push.'
  else if(clipActive())desc+='Silent performance blocking study. A soloist at natural speed faces the camera, with independently accelerated blue and violet performers crossing behind. Hold the exact paths, framing and timing.'
@@ -667,25 +674,25 @@ async function pack(video,width,height){
  else if(!activeBlock()&&s.side)desc+=' Side tracking view of a drive through two defenders and a one-handed dunk.'
  else if(!activeBlock()&&s.flight)desc+=' A push-in dolly zoom, low FPV weave past two defenders and clockwise full roll around a rising one-handed dunk. Keep the player at the center of the roll. '
  if(!asset)desc+=' Time of day '+(Math.floor(s.hour))+':'+pad(Math.round(s.hour%1*60))+'. Sky '+s.weather+'. Ground wetness '+s.wet+'%.'
- if(proj.design)files['sahne.txt']=strToU8(Object.values(proj.design).join('\n\n'))
- files['reference.txt']=strToU8(desc+'\n\nPlan: '+s.name+'\nVideo referansı destekleyen araçlarda motion.mp4 dosyasını kullan. Yalnızca kare destekleyen araçlar için first.png ve last.png hazır. camera.json kamera konumlarını içerir. project.json dosyası PLATO’da açılır. Harici GLB varsa ayrı sakla.')
+ if(proj.design)files['scene.txt']=strToU8(Object.values(proj.design).join('\n\n'))
+ files['reference.txt']=strToU8(desc+'\n\nShot · '+s.name+'\n Use motion.mp4 as a video reference or first.png and last.png as stills. See camera.json for the camera path. Open project.json in PLATO. Keep any external GLB with the project.')
  let zip=zipSync(files,{level:0})
- download(new Blob([zip],{type:'application/zip'}),filename()+'-referans.zip')
+ download(new Blob([zip],{type:'application/zip'}),filename()+'-reference.zip')
  }catch(e){button.textContent=e.message;return}
  finally{exporting=false;resize();draw();button.disabled=false}
- button.innerHTML=ico('box')+'Referans ZIP'
+ button.innerHTML=ico('box')+'Reference ZIP'
 }
 function dimensions(n){
  let a=ratio(),short=Math.round((a>=1?n/a:n*a)/2)*2
  return a>=1?[n,short]:[short,n]
 }
-function frameBlob(){return new Promise((ok,no)=>canvas.toBlob(b=>b?ok(b):no(Error('PNG oluşturulamadı.')),'image/png'))}
+function frameBlob(){return new Promise((ok,no)=>canvas.toBlob(b=>b?ok(b):no(Error('Could not create the PNG.')),'image/png'))}
 async function still(){
  stop();exporting=true
  try{
  let [w,h]=dimensions(3840)
  renderer.setSize(w,h,false);draw()
- let b=await frameBlob();download(b,filename()+'-f'+frameNo()+'.png');toast(w+' × '+h+' PNG hazır')
+ let b=await frameBlob();download(b,filename()+'-f'+frameNo()+'.png');toast(w+' × '+h+' PNG ready')
  }catch(e){toast(e.message)}finally{exporting=false;resize();draw()}
 }
 act('still',still)
@@ -693,19 +700,19 @@ act('four',async()=>{
  if(exporting||asset)return
  stop();exporting=true
  const take=copy(shot()),pose=copy(P),at=t
- const [w,h]=dimensions(2048),titles=['01-Altin-saat','02-Gunduz','03-Gece','04-Yagmur-sonrasi']
+ const [w,h]=dimensions(2048),titles=['01-Golden-hour','02-Daylight','03-Night','04-After-rain']
  const files={}
  try{
- modal('Dört ışık testi','<p id="progress">Kadraj sabitlendi.</p>',true)
+ modal('Export four lighting tests','<p id="progress">Camera locked.</p>',true)
  renderer.setSize(w,h,false)
  for(const [i,look] of looks.entries()){
  $('progress').textContent=(i+1)+' / 4  ·  '+$('look'+i).textContent
  draw(pose,at,-1,{...take,...look,endLight:false})
  files[titles[i]+'.png']=new Uint8Array(await (await frameBlob()).arrayBuffer())
  }
- files['kamera.json']=strToU8(JSON.stringify({camera:cameraPose(pose,at),ratio:take.ratio,frame:frameNo(),fps:take.fps,settings:looks},null,2))
- download(new Blob([zipSync(files,{level:0})],{type:'application/zip'}),'Palmetto-Isik-'+pad(proj.index+1)+'.zip')
- toast('Dört PNG ve kamera ayarları kaydedildi.')
+ files['camera.json']=strToU8(JSON.stringify({camera:cameraPose(pose,at),ratio:take.ratio,frame:frameNo(),fps:take.fps,settings:looks},null,2))
+ download(new Blob([zipSync(files,{level:0})],{type:'application/zip'}),'Palmetto-Lighting-'+pad(proj.index+1)+'.zip')
+ toast('Saved four PNGs and the camera settings.')
  }catch(e){toast(e.message)}finally{exporting=false;dialog.close();resize();draw()}
 })
 let cancel=false
@@ -713,7 +720,7 @@ dialog.oncancel=e=>{if(exporting){e.preventDefault();cancel=true}}
 act('export',()=>{
  commit()
  let s=shot()
- modal('Planı dışa aktar','<p>'+escapeText(s.name)+' · '+s.duration+' sn · '+s.fps+' fps · '+s.ratio+'</p><div class="list"><label>Uzun kenar</label><select id="pixels">'+[1280,1920,3840].map(w=>'<option value="'+w+'" '+(w===1920?'selected':'')+'>'+dimensions(w).join(' × ')+' px</option>').join('')+'</select></div><p>Kılavuzlar gizlenir. '+(s.flight||clipActive()?'720p ve 1080p çekimlerinde kare başına '+(clipActive()?'dokuz':'üç')+' örnekle hareket bulanıklığı uygulanır. ':'')+'MP4 için H.264 destekli Chrome önerilir. Dışa aktarım bitene kadar bu sekmeyi açık tut.</p><div class="row">'+btn('path','file-json','Kamera verisi')+'<span class="fill"></span>'+btn('encode','film','MP4 oluştur','primary')+'</div>')
+ modal('Export shot','<p>'+escapeText(s.name)+' · '+s.duration+' s · '+s.fps+' fps · '+s.ratio+'</p><div class="list"><label>Long edge</label><select id="pixels">'+[1280,1920,3840].map(w=>'<option value="'+w+'" '+(w===1920?'selected':'')+'>'+dimensions(w).join(' × ')+' px</option>').join('')+'</select></div><p>Guides are hidden during export. '+(s.flight||clipActive()?'At 720p and 1080p, motion blur uses '+(clipActive()?'nine':'three')+' samples per frame. ':'')+'Use Chrome with H.264 support for MP4. Keep this tab open until the export finishes.</p><div class="row">'+btn('path','file-json','Camera data')+'<span class="fill"></span>'+btn('encode','film','Create MP4','primary')+'</div>')
  act('path',()=>{
  let data=cameraData()
  download(new Blob([JSON.stringify(data)],{type:'application/json'}),filename()+'-camera.json')
@@ -724,17 +731,17 @@ const wait=ms=>new Promise(ok=>setTimeout(ok,ms))
 async function encode(size){
  let [width,height]=dimensions(size),fps=shot().fps,n=frames(),encoder,err,output
  exporting=true;cancel=false
- modal('Plan işleniyor','<p id="progress">Kodlayıcı hazırlanıyor…</p><progress id="bar" value="0" max="'+n+'"></progress><div class="row"><span class="fill"></span>'+btn('cancel','x','İptal')+'</div>',true)
+ modal('Rendering shot','<p id="progress">Starting encoder…</p><progress id="bar" value="0" max="'+n+'"></progress><div class="row"><span class="fill"></span>'+btn('cancel','x','Cancel')+'</div>',true)
  act('cancel',()=>cancel=true)
  try{
- if(!window.VideoEncoder)throw Error('Bu tarayıcıda yerel MP4 kullanılamıyor. Dosyayı Google Chrome ile aç.')
+ if(!window.VideoEncoder)throw Error('This browser cannot export MP4 locally. Open the file in Chrome.')
  let conf
  for(let profile of ['6400','4d00','4200']){
  let level=size>1920&&fps>30?'34':size>1920?(width*height>8500000?'3e':'34'):(width*height>2228224?'33':'2a')
  let cfg={codec:'avc1.'+profile+level,width,height,bitrate:Math.round(width*height*fps*(fps>30?.21:.31)),framerate:fps,avc:{format:'avc'}}
  if((await VideoEncoder.isConfigSupported(cfg)).supported){conf=cfg;break}
  }
- if(!conf)throw Error('Bu ölçüde H.264 desteği yok. Daha düşük bir çözünürlük veya Chrome dene.')
+ if(!conf)throw Error('H.264 is unavailable at this resolution. Try a smaller size or use Chrome.')
  let mux=new Muxer({target:new ArrayBufferTarget(),video:{codec:'avc',width,height,frameRate:fps},fastStart:'in-memory',firstTimestampBehavior:'offset'})
  encoder=new VideoEncoder({output:(chunk,meta)=>{try{mux.addVideoChunk(chunk,meta)}catch(e){err=e}},error:e=>{err=e}})
  encoder.configure(conf)
@@ -754,23 +761,23 @@ async function encode(size){
  }else draw(sampleAt(a),a)
  let frame=new VideoFrame(canvas,{timestamp:Math.round(1e6*i/fps),duration:Math.round(1e6*(i+1)/fps)-Math.round(1e6*i/fps)})
  encoder.encode(frame,{keyFrame:i%(fps*2)===0});frame.close()
- $('bar').value=i+1;$('progress').textContent=width+' × '+height+'   ·   '+(i+1)+' / '+n+' kare   ·   '+Math.round((performance.now()-start)/1000)+' sn'
+ $('bar').value=i+1;$('progress').textContent=width+' × '+height+'   ·   '+(i+1)+' / '+n+' frames   ·   '+Math.round((performance.now()-start)/1000)+' s'
  while(encoder.encodeQueueSize>4&&!err&&!cancel)await wait(8)
  if(i%3===0)await wait(1)
  }
- if(cancel){dialog.close();toast('Dışa aktarım durduruldu.');return}
+ if(cancel){dialog.close();toast('Export canceled.');return}
  await encoder.flush();if(err)throw err
  mux.finalize()
  output=new Blob([mux.target.buffer],{type:'video/mp4'})
- if(output.size<512)throw Error('Video kodlanamadı.')
- }catch(e){modal('Video oluşturulamadı','<p>'+escapeText(e.message)+'</p><p>Google Chrome’da 1280 px ile tekrar dene.</p>')}
+ if(output.size<512)throw Error('Video encoding failed.')
+ }catch(e){modal('Could not create video','<p>'+escapeText(e.message)+'</p><p>Try again in Chrome at 1280 px.</p>')}
  finally{
  if(encoder&&encoder.state!=='closed')encoder.close()
  exporting=false;resize();draw()
  }
  if(output&&!cancel){
  let url=URL.createObjectURL(output)
- modal('Plan hazır','<p>'+width+' × '+height+' · '+fps+' fps · '+n+' kare · '+(output.size/1048576).toFixed(1)+' MB</p><video controls playsinline style="width:100%;max-height:44vh;background:black" id="result"></video><p></p><div class="row">'+btn('again','download','MP4 kaydet','primary')+btn('pack','box','Referans ZIP')+'</div><p>ZIP dosyasında video, ilk ve son kare, kamera verisi, proje ve İngilizce yönlendirme metni bulunur.</p>')
+ modal('Shot ready','<p>'+width+' × '+height+' · '+fps+' fps · '+n+' frames · '+(output.size/1048576).toFixed(1)+' MB</p><video controls playsinline style="width:100%;max-height:44vh;background:black" id="result"></video><p></p><div class="row">'+btn('again','download','Save MP4','primary')+btn('pack','box','Reference ZIP')+'</div><p>The ZIP includes the video, first and last frames, camera data, project file and a reference prompt.</p>')
  $('result').src=url
  dialog.addEventListener('close',()=>URL.revokeObjectURL(url),{once:true})
  act('again',()=>download(output,filename()+'.mp4'));act('pack',()=>pack(output,width,height))

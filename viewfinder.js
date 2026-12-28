@@ -7,7 +7,7 @@ const click=(id,f)=>$(id).onclick=f, clamp=T.MathUtils.clamp,rad=Math.PI/180,pad
 const renderer=new T.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true})
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap
 const scene=new T.Scene,cam=new T.PerspectiveCamera(44,16/9,.04,840),set=town(scene),draw=createLens(renderer)
-const initial={frame:444,yaw:63,distance:3.62,elevation:-19,lens:24,ratio:'16:9',mode:'Takip',minute:1032,az:-43,wet:false,rain:false}
+const initial={frame:444,yaw:63,distance:3.62,elevation:-19,lens:24,ratio:'16:9',mode:'Track',minute:1032,az:-43,wet:false,rain:false}
 let s={...initial},playing=false,dirty=true,origin=0,toastId,drag=null,pinch=null
 const storage='PLATO/palmetto/finder1'
 let plans=[]
@@ -25,16 +25,16 @@ function resize(){
  renderer.setSize(Math.round(w*k),Math.round(h*k),false);dirty=true
 }
 function render(){
- const t=s.frame/48,pt=target(s.mode==='Sabit'?s.fixed:s.frame),a=aspect()
+ const t=s.frame/48,pt=target(s.mode==='Static'?s.fixed:s.frame),a=aspect()
  let radius=s.distance,theta=s.yaw*rad,el=s.elevation*rad
- if(s.mode==='El kamerası'){
+ if(s.mode==='Handheld'){
  theta+=.009*Math.sin(4*t)+.003*Math.sin(14*t)
  el+=.012*Math.cos(5*t)+.002*Math.sin(17*t)
  }
  cam.position.setFromSphericalCoords(radius,Math.PI/2-el,theta).add(pt)
  cam.position.y=Math.max(.14,cam.position.y)
  cam.lookAt(pt)
- if(s.mode==='El kamerası')cam.rotateZ(.014*Math.sin(4.25*t))
+ if(s.mode==='Handheld')cam.rotateZ(.014*Math.sin(4.25*t))
  cam.aspect=a;cam.fov=2*Math.atan(18/(s.lens*Math.max(1,a)))/rad;cam.updateProjectionMatrix()
  set.sky.position.copy(cam.position)
  set.light(s.minute/60,s.wet?.96:.04,{weather:s.rain?'rain':'clear',power:1.15,az:s.az,actor:true,ball:true,props:true,flight:true},t)
@@ -49,10 +49,10 @@ function clock(){
  $('seek').style.setProperty('--fill',s.frame/575*100+'%')
  $('tc').textContent=time(s.frame)
  $('clock').textContent=(s.frame/48).toFixed(2)+' / 12 s'
- $('status').textContent=playing?'Oynatılıyor':'An sabit'
- $('tip').textContent=playing?'Boşluk · Anı tut':'Sürükle · Açı değiştir   /   Tekerlek · Yaklaş'
- $('jump').textContent=playing?'Anı tut':'Smaç'
- $('play').setAttribute('aria-label',playing?'Duraklat':'Oynat')
+ $('status').textContent=playing?'Playing':'Paused'
+ $('tip').textContent=playing?'Space · Freeze frame':'Drag to change angle   /   Scroll to zoom'
+ $('jump').textContent=playing?'Freeze frame':'Dunk'
+ $('play').setAttribute('aria-label',playing?'Pause':'Play')
  dirty=true
 }
 function ui(){
@@ -60,8 +60,8 @@ function ui(){
  $('count').textContent=plans.length
  $('hour').value=s.minute;$('hourout').value=sunTime(s.minute)
  $('az').value=s.az;$('azout').value=s.az+'°'
- const label=({1032:'Altın saat',780:'Gündüz',1260:'Gece'})[s.minute]||sunTime(s.minute)
- $('lightname').textContent=label+(s.rain?' · Yağmur':s.wet?' · Islak':'')
+ const label=({1032:'Golden hour',780:'Day',1260:'Night'})[s.minute]||sunTime(s.minute)
+ $('lightname').textContent=label+(s.rain?' · Rain':s.wet?' · Wet':'')
  for(let id of ['wet','rain'])$(id).classList.toggle('on',s[id])
  for(let id of ['sunset','noon','night'])$(id).classList.toggle('on',$(id).textContent===label)
  clock()
@@ -78,7 +78,7 @@ function toggle(){
 function frame(f){pause();s.frame=clamp(f,0,575);clock()}
 click('play',toggle);click('jump',()=>playing?pause():frame(461))
 $('seek').oninput=e=>frame(+e.target.value)
-for(let [at,label] of [[153,'İlk sekme'],[239,'Savunma'],[356,'Kalkış'],[461,'Çember'],[528,'İniş']]){
+for(let [at,label] of [[153,'First bounce'],[239,'Defense'],[356,'Takeoff'],[461,'Rim'],[528,'Landing']]){
  let el=document.createElement('i');el.style.left=(at/575*100)+'%';el.title=label+' · '+(at/48).toFixed(2)+' s';el.onclick=()=>frame(at);$('track').append(el)
 }
 $('lens').onchange=e=>{s.lens=parseInt(e.target.value);dirty=true}
@@ -90,7 +90,7 @@ $('az').oninput=e=>{s.az=+e.target.value;ui()}
 for(let id of ['wet','rain'])click(id,()=>{s[id]=!s[id];ui()})
 document.addEventListener('pointerdown',e=>{if(!$('light').contains(e.target))$('light').open=false})
 click('grid',()=>{$('hud').classList.toggle('active');$('grid').classList.toggle('active')})
-click('full',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{toast('Bu tarayıcıda tam ekran kullanılamıyor.')}})
+click('full',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{toast('Full screen is unavailable in this browser.')}})
 function orbit(dx,dy){
  s.yaw-=dx*230/canvas.clientWidth;s.elevation=clamp(s.elevation+dy*120/canvas.clientHeight,-76,83);dirty=true
 }
@@ -121,7 +121,7 @@ click('keep',()=>{
  if(aspect()>w/h)h=Math.round(w/aspect());else w=Math.round(h*aspect())
  c.width=w;c.height=h;c.getContext('2d').drawImage(canvas,0,0,w,h)
  plans.unshift({data:{...s},thumb:c.toDataURL('image/jpeg',.89)})
- toast(persist()?'Kadraj ve set anı kaydedildi.':'Depolama dolu. Bu kadraj yalnızca açık sekmede duruyor.')
+ toast(persist()?'Framing and set time saved.':'Storage is full. This shot will only stay in this tab.')
 })
 function still(item,btn){
  const old=s;s={...item.data};const a=aspect()
@@ -131,7 +131,7 @@ function still(item,btn){
  renderer.setSize(w,h,false);render()
  canvas.toBlob(blob=>{
  btn.disabled=false
- if(!blob){btn.textContent='Kaydedilemedi';return}
+ if(!blob){btn.textContent='Save failed';return}
  let u=URL.createObjectURL(blob),link=document.createElement('a');link.href=u;link.download='Palmetto-'+safename(item.data)+'.png'
  document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)
  })
@@ -140,17 +140,17 @@ function still(item,btn){
 const safename=d=>d.frame+'f-'+d.lens+'mm-'+Math.round(d.yaw)+'deg'
 function gallery(){
  const list=$('roll');list.replaceChildren()
- if(!plans.length)list.innerHTML='<p>Bir anı durdurup kadrajı kaydet. Başka bir açı bulduğunda onu da buraya ekleyebilirsin.</p>'
+ if(!plans.length)list.innerHTML='<p>Pause the action and save a shot. You can add more angles here.</p>'
  plans.forEach((p,i)=>{
  let card=document.createElement('figure'),image=new Image();image.src=p.thumb;image.alt='Palmetto '+(plans.length-i);card.append(image)
  let d=p.data,caption=document.createElement('figcaption')
- caption.textContent=pad(plans.length-i)+'   /   '+time(d.frame)+'   ·   '+d.lens+' mm   ·   '+sunTime(d.minute)+(d.rain?'   Yağmur':d.wet?'   Islak':'')
+ caption.textContent=pad(plans.length-i)+'   /   '+time(d.frame)+'   ·   '+d.lens+' mm   ·   '+sunTime(d.minute)+(d.rain?'   Rain':d.wet?'   Wet':'')
  let bar=document.createElement('nav')
  function action(text,fn,tip){let b=document.createElement('button');b.textContent=text;b.title=tip;b.onclick=()=>fn(b);bar.append(b)}
- action('Geri çağır',()=>{s={...d};dialog.close();ui();resize();toast('Plan geri çağrıldı.')},'Kamerayı, set anını ve ışığı geri yükle')
- action('Açıyı al',()=>{const {yaw,elevation,distance,lens,ratio,mode}=d;Object.assign(s,{yaw,elevation,distance,lens,ratio,mode,fixed:s.frame});dialog.close();ui();resize();toast('Yalnızca kamera değişti.')},'Şu anki aksiyonu ve ışığı koruyarak kamerayı uygula')
- action('4K PNG',b=>still(p,b),'Bu kaydı 4K indir')
- action('×',b=>{if(b.textContent==='Sil'){plans.splice(i,1);persist();gallery()}else b.textContent='Sil'},'Bu kadrajı sil')
+ action('Recall',()=>{s={...d};dialog.close();ui();resize();toast('Shot restored.')},'Restore camera, set time and lighting')
+ action('Use angle',()=>{const {yaw,elevation,distance,lens,ratio,mode}=d;Object.assign(s,{yaw,elevation,distance,lens,ratio,mode,fixed:s.frame});dialog.close();ui();resize();toast('Camera updated. Action and lighting unchanged.')},'Apply this camera and keep the current action and lighting')
+ action('4K PNG',b=>still(p,b),'Download this shot in 4K')
+ action('×',b=>{if(b.textContent==='Delete'){plans.splice(i,1);persist();gallery()}else b.textContent='Delete'},'Delete this shot')
  card.append(caption,bar);list.append(card)
  })
 }

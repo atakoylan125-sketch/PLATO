@@ -7,7 +7,7 @@ const hoop=V(0,3.05,-12.74)
 const towards=(p,q)=>atan2(q[0]-p[0],p[1]-q[1])
 const turn=(a,b,t)=>a+atan2(sin(b-a),cos(b-a))*t
 export function playSetup(p,pose){
- p.name='Palmetto  /  Pas ve basket';p.index=0
+ p.name='Palmetto  /  Pass and score';p.index=0
  let b=p.blocking
  b.play='pass'
  const [a,blue,c]=b.tracks
@@ -23,7 +23,7 @@ export function playSetup(p,pose){
  })
  return {...s,name,keys,fps:24,shake:0,rate:1,offset:0,duration:5}
  }
- let main=view('Topa hamle · Pas · Şut',[
+ let main=view('Steal attempt · Pass · Shot',[
  [0,9.05,1.36,-3.5,2.8,1.08,-3.49,31],
  [.72,8.94,1.21,-4.46,2.76,.99,-4.6,39],
  [1.15,8.67,1.18,-5.68,2.74,.96,-5.22,43],
@@ -35,12 +35,12 @@ export function playSetup(p,pose){
  [4.13,6.13,1.65,-7.43,-.4,2.04,-11.41,30],
  [4.72,6.23,1.81,-7.58,-.4,1.62,-11.46,30],
  [119/24,6.27,1.8,-7.62,-.4,1.6,-11.47,30]])
- let wide=view('Tüm oyun',[[0,8.36,5.2,-6.02,.1,1.35,-6.5,17],[119/24,8.55,5.17,-7.81,-.3,1.45,-8.55,20]])
- let base=view('Pota altı',[[0,-4.3,1.05,-14.52,1.35,1.24,-5.95,28],[2.12,-4.5,1.14,-14.5,-.5,1.21,-7.88,26],[3.51,-4.9,1.23,-14.44,-1.16,2.31,-10.83,22],[119/24,-4.9,1.23,-14.44,-1,1.57,-11,22]])
+ let wide=view('Full play',[[0,8.36,5.2,-6.02,.1,1.35,-6.5,17],[119/24,8.55,5.17,-7.81,-.3,1.45,-8.55,20]])
+ let base=view('Under the basket',[[0,-4.3,1.05,-14.52,1.35,1.24,-5.95,28],[2.12,-4.5,1.14,-14.5,-.5,1.21,-7.88,26],[3.51,-4.9,1.23,-14.44,-1.16,2.31,-10.83,22],[119/24,-4.9,1.23,-14.44,-1,1.57,-11,22]])
  p.shots.unshift(main,wide,base)
 }
 export function beat(t){
- return t<.75?'Mor · Top kontrolü':t<1.18?'Sarı · Hamle':t<pass?'Mor · Koruma':t<receive?'Mor → Mavi · Pas':t<release?'Mavi · Şuta hazırlık':t<score?'Mavi · Şut':'Basket'
+ return t<.75?'Purple · Ball control':t<1.18?'Yellow · Steal attempt':t<pass?'Purple · Protect the ball':t<receive?'Purple → Blue · Pass':t<release?'Blue · Gather':t<score?'Blue · Shot':'Basket'
 }
 function stance(states,i,t){
  let {p,d,moving,face}=states[i],a=states[0].p,b=states[1].p,c=states[2].p

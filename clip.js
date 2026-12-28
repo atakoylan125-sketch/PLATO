@@ -3,7 +3,7 @@ const V=(...v)=>new T.Vector3(...v),up=V(0,1,0)
 const {sin,cos,PI,sqrt}=Math
 export function setupClip(p,pose){
  const [lead,blue,violet]=p.blocking.tracks
- p.name='Palmetto  /  Solist'
+ p.name='Palmetto  /  Soloist'
  p.index=0
  p.blocking.play='clip'
  Object.assign(lead,{pts:[[1.26,1.3]],yaw:180,start:0,end:8})
@@ -14,9 +14,9 @@ export function setupClip(p,pose){
  }
  const front=(t,d,y)=>({...pose(t,1.26,y,1.3+d,0,0,58),focus:d-.126,fstop:3.2})
  p.shots=[
- shot('Solist · Yaklaşma',0,[front(0,2.56,1.493),front(1,2.04,1.554)]),
- shot('Sabit göğüs',1,[front(0,2.38,1.514)]),
- shot('Geniş prova',2,[{...pose(0,4.9,2.46,6.89,-25,-10,28),focus:7,fstop:8}])]
+ shot('Soloist · Push-in',0,[front(0,2.56,1.493),front(1,2.04,1.554)]),
+ shot('Static medium close-up',1,[front(0,2.38,1.514)]),
+ shot('Wide rehearsal',2,[{...pose(0,4.9,2.46,6.89,-25,-10,28),focus:7,fstop:8}])]
 }
 // The soloist has a separate rig. All motion uses scene seconds, independent of the extras.
 export function singer(root){
@@ -121,7 +121,7 @@ export function singer(root){
 // Seven moving performers. All court marks are in metres on the same floor as the main set.
 export function setupGame(p){
  const b=p.blocking
- p.name='Palmetto  /  Solist + 7'
+ p.name='Palmetto  /  Soloist + 7'
  b.game=5
  b.tracks[0].pts=[[0,1.3]]
  Object.assign(b.tracks[1],{pts:[[-1.23,-.91],[.06,-1.26],[2.46,-.86]],speed:6.5})

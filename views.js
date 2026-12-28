@@ -35,7 +35,7 @@ export function makeViews(project,pose){
   aim=lerp(aim,[.15,1.29,-12.74],s(4.08,4.78))
   return key(t,[4.4+2.36*s(.5,3.1)-1.43*s(3.4,5),1.31-.63*s(0,1.26)+1.23*s(1.31,3.65),-.85-2.29*sec],aim,31-8*s(1.27,2.94)+4*s(3.53,4.9),1-4*s(.38,1.42)+5*s(1.58,3.44))
  }
- const plans=[['Kurgu','Hızlı hücum','edit'],['Takip','Yandan takip','follow'],['Genel','Tüm saha','wide'],['Dip','Dip çizgi','base'],['Çember','Çember üstü','rim']]
+ const plans=[['Edit','Fast break','edit'],['Track','Side tracking','follow'],['Wide','Full court','wide'],['Base','Baseline','base'],['Rim','Above the rim','rim']]
  project.shots=plans.map(([short,name,mode])=>{
   let keys=[],edit=mode==='edit',duration=edit?7:5,frames=30*duration
   if(edit){

@@ -3,7 +3,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit
 class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
-        if urlsplit(self.path).path not in ['/','/basketbol/Plato.html','/Plato.html']:
+        if urlsplit(self.path).path != '/' and Path(urlsplit(self.path).path).name != 'Plato.html':
             return self.send_error(404)
         data=Path(__file__).with_name('Plato.html').read_bytes()
         self.send_response(200)
